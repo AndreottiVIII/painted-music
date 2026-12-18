@@ -1,0 +1,1624 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The notes in the paint</title>
+<meta name="description" content="Old masters painted sheet music into their pictures. We read the notes one by one, played them back and checked them against the real music.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070707">
+<link rel="icon" href="data:,">
+<style>
+:root { --bg:#070707; --fg:#f3f3f1; --mute:#9a9a9a; --ok:#2fe07a; --off:#ff8a1f; --gold:#ffd23a; --line:#2a2a2a; --pad:20px; }
+* { box-sizing:border-box; margin:0; padding:0; }
+html { -webkit-text-size-adjust:100%; background:var(--bg); }
+body { background:var(--bg); color:var(--fg); font:17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, sans-serif; }
+main { max-width:860px; margin:0 auto; overflow-x:hidden; }
+img { display:block; width:100%; height:auto; }
+a { color:var(--fg); text-underline-offset:3px; }
+.skip { position:absolute; left:-999px; top:0; background:var(--gold); color:#000; padding:10px 14px; z-index:9; }
+.skip:focus { left:0; }
+.kicker { font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:var(--mute); font-weight:600; }
+h1 { font-size:52px; line-height:.95; letter-spacing:-.035em; font-weight:800; margin:14px 0 16px; }
+h1 em { font-style:normal; color:var(--ok); }
+.dek { font-size:19px; line-height:1.35; color:#d4d4d4; }
+.hero { position:relative; }
+.hero .cap { position:absolute; left:0; bottom:0; background:#000; color:var(--mute); font-size:12px; padding:5px 10px; }
+.intro { padding:26px var(--pad) 8px; }
+.intro.tight-top { padding-top:16px; }
+p { margin:0 0 14px; }
+nav.toc { display:flex; flex-wrap:wrap; gap:6px 18px; padding:18px var(--pad) 0; font-size:13px; letter-spacing:.08em; text-transform:uppercase; }
+nav.toc a { color:var(--mute); text-decoration:none; border-bottom:1px solid var(--line); padding:2px 0; }
+nav.toc a:hover { color:var(--fg); border-color:var(--ok); }
+.steps { list-style:none; display:grid; grid-template-columns:repeat(3,1fr); border-top:1px solid var(--line); border-bottom:1px solid var(--line); margin:26px 0 0; }
+.steps li { padding:14px 10px 14px var(--pad); font-size:13px; line-height:1.3; color:#d4d4d4; border-right:1px solid var(--line); }
+.steps li:last-child { border-right:0; }
+.steps b { display:block; font-size:28px; color:var(--fg); font-weight:800; margin-bottom:4px; }
+.chapter { margin-top:64px; }
+.chnum { font-size:13px; font-weight:700; letter-spacing:.2em; color:var(--ok); margin:0 var(--pad) 12px; padding-top:12px; border-top:2px solid var(--ok); }
+.gold .chnum { color:var(--gold); border-color:var(--gold); }
+.chhead { padding:0 var(--pad); }
+.chhead h2 { font-size:32px; line-height:1.02; letter-spacing:-.02em; font-weight:800; }
+.meta { color:var(--mute); font-size:13px; margin:6px 0 0; }
+.full { margin:20px 0 0; }
+.zoomlabel { display:flex; gap:10px; align-items:center; padding:14px var(--pad) 12px; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); font-weight:400; margin:0; }
+.zoomlabel:before { content:""; width:28px; height:2px; background:var(--ok); flex:none; }
+.gold .zoomlabel:before { background:var(--gold); }
+.frame { outline:2px solid var(--ok); outline-offset:-2px; }
+.gold .frame { outline-color:var(--gold); }
+img.tight { margin-top:2px; }
+img.narrow + img.tight { margin-top:16px; }
+img.narrow { max-width:340px; margin:0 auto; }
+.chart { padding:10px 6px 0; }
+.stafflab { padding:14px var(--pad) 0; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); margin:0; }
+.legend { display:flex; flex-wrap:wrap; gap:6px 16px; padding:8px var(--pad) 0; font-size:13px; color:var(--mute); }
+.legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:-1px; }
+.legend .ring { border:1.5px solid #f4f4f4; width:12px; height:12px; }
+.counts { padding:8px var(--pad) 0; font-size:13px; color:var(--mute); margin:0; }
+.two { display:grid; grid-template-columns:1fr 1fr; padding:22px var(--pad) 0; gap:16px; }
+.two .n { font-size:64px; font-weight:900; letter-spacing:-.045em; line-height:.9; }
+.two .t { font-size:14px; color:#c4c4c4; line-height:1.3; margin-top:6px; }
+.agree { padding:14px var(--pad) 0; font-size:15px; color:#d4d4d4; margin:0; }
+.agree b { color:var(--fg); }
+.piece { padding:16px var(--pad) 0; font-size:15px; color:#d4d4d4; margin:0; }
+.piece b { color:var(--fg); }
+.fine { padding:10px var(--pad) 0; font-size:13px; color:var(--mute); margin:0; line-height:1.4; }
+.nobtn { padding:10px var(--pad) 0; font-size:14px; color:#c4c4c4; margin:0; }
+.audio { display:grid; grid-template-columns:1fr 1fr; margin:20px var(--pad) 0; border:1px solid #f3f3f1; }
+.audio.one { grid-template-columns:1fr; }
+.audio button { position:relative; background:transparent; color:var(--fg); border:0; font:inherit; font-size:15px; font-weight:700; text-align:left; padding:14px 14px 16px; cursor:pointer; min-height:72px; overflow:hidden; }
+.audio button.b2 { border-left:1px solid #f3f3f1; }
+.audio button .st { display:block; font-size:12px; font-weight:500; color:var(--mute); letter-spacing:.08em; text-transform:uppercase; margin-bottom:3px; }
+.audio button .bar { position:absolute; left:0; bottom:0; height:4px; width:0; background:var(--ok); }
+.gold .audio button .bar { background:var(--gold); }
+.audio button[aria-pressed="true"] { background:var(--fg); color:#000; }
+.audio button[aria-pressed="true"] .st { color:#333; }
+.audio button[aria-pressed="true"] .bar { background:#000; }
+button:focus-visible, summary:focus-visible, a:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+details.more-staves { margin:18px var(--pad) 0; border-top:1px solid var(--line); }
+details.more-staves summary { cursor:pointer; padding:12px 0; font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:var(--mute); }
+details.more-staves[open] summary { color:var(--fg); }
+details.more-staves .chart { padding:10px 0 0; }
+details.more-staves .stafflab { padding-left:0; }
+.pair { display:flex; gap:2px; align-items:flex-start; }
+.pair figure { margin:0; min-width:0; }
+.facts { margin:22px var(--pad) 0; border-top:1px solid var(--line); }
+.facts div { display:grid; grid-template-columns:104px 1fr; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); font-size:14px; line-height:1.35; color:#d4d4d4; }
+.facts b { font-size:28px; font-weight:900; color:var(--gold); letter-spacing:-.03em; line-height:1; }
+.gold h2 em { color:var(--gold); font-style:normal; }
+.more { margin-top:70px; }
+h2.small { font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:var(--mute); padding:0 var(--pad) 12px; font-weight:600; line-height:1.5; }
+.row { display:grid; grid-template-columns:120px 1fr; border-top:1px solid var(--line); }
+.row:last-child { border-bottom:1px solid var(--line); }
+.row img { width:120px; height:100%; min-height:120px; object-fit:cover; }
+.row div { padding:10px 16px; font-size:14px; line-height:1.35; color:#d4d4d4; }
+.row b { display:block; color:var(--fg); font-size:15px; }
+.row .tag { color:var(--off); font-weight:800; font-size:12px; letter-spacing:.12em; text-transform:uppercase; display:block; }
+.verdict { margin-top:70px; }
+.verdict p.big2 { font-size:38px; line-height:1.02; letter-spacing:-.03em; font-weight:800; padding:0 var(--pad); margin-bottom:18px; }
+.verdict p.big2 span { color:#7a7a7a; }
+ul.learned { list-style:none; margin:0 var(--pad); border-top:1px solid var(--line); }
+ul.learned li { padding:13px 0; border-bottom:1px solid var(--line); font-size:15px; line-height:1.45; color:#d4d4d4; }
+ul.learned b { color:var(--fg); }
+.how { margin-top:70px; }
+ol.how-list { margin:0 var(--pad); padding:0; list-style:none; counter-reset:h; border-top:1px solid var(--line); }
+ol.how-list li { counter-increment:h; padding:13px 0 13px 40px; border-bottom:1px solid var(--line); position:relative; font-size:15px; line-height:1.45; color:#d4d4d4; }
+ol.how-list li:before { content:counter(h); position:absolute; left:0; top:11px; font-size:24px; font-weight:800; color:var(--ok); }
+ol.how-list b { color:var(--fg); }
+footer { margin-top:60px; padding:22px 0 50px; border-top:1px solid var(--line); }
+footer p { padding:0 var(--pad); font-size:13px; color:var(--mute); line-height:1.45; }
+ul.credits { list-style:none; margin:0 var(--pad); }
+ul.credits li { padding:9px 0; border-top:1px solid var(--line); font-size:13px; color:#b4b4b4; line-height:1.4; }
+ul.credits b { color:var(--fg); font-weight:600; }
+@media (min-width:900px) {
+  :root { --pad:36px; }
+  body { font-size:18px; }
+  h1 { font-size:76px; }
+  .dek { font-size:22px; }
+  .chhead h2 { font-size:42px; }
+  .two .n { font-size:84px; }
+  .verdict p.big2 { font-size:52px; }
+  .chapter { margin-top:90px; }
+  .row { grid-template-columns:200px 1fr; }
+  .row img { width:200px; }
+  .row div { font-size:16px; padding:16px 22px; }
+  .chart { padding:10px 20px 0; }
+  details.more-staves .chart { padding:10px 0 0; }
+  img.narrow { max-width:420px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; scroll-behavior:auto !important; } }
+</style></head>
+<body>
+<a class="skip" href="#riposo">Skip to the first painting</a>
+<main>
+<header>
+<div class="hero"><img src="img/riposo_intero.jpg" width="1400" height="1130" alt="Caravaggio, Rest on the Flight into Egypt: an angel in white plays from a sheet of music held open by Joseph, while Mary sleeps with the child" loading="eager" decoding="async"><div class="cap">Caravaggio, Rest on the Flight into Egypt, c. 1597</div></div>
+<div class="intro">
+  <p class="kicker">An experiment in reading paintings</p>
+  <h1>The notes in <em>the paint</em></h1>
+  <p class="dek">Old masters painted sheet music into their pictures, and sometimes the notes are real. We read them one by one and played them back.</p>
+</div>
+<nav class="toc" aria-label="Sections"><a href="#riposo">Solved</a><a href="#gentile">Open cases</a><a href="#learned">What we learned</a><a href="#how">How it was done</a><a href="#credits">Credits</a></nav>
+<ol class="steps">
+  <li><b>1</b>Crop and straighten the painted page</li>
+  <li><b>2</b>Two independent readings, blind</li>
+  <li><b>3</b>Check against the real piece</li>
+</ol>
+<div class="intro"><p>Neither reading knew which piece it was. Only afterwards did we put each one next to the printed music. Four paintings have a piece we could name; three more, still open, show what happens when we cannot.</p></div>
+</header>
+<section class="chapter" id="riposo" aria-labelledby="h-riposo">
+  <div class="chnum">01 / 07 &mdash; SOLVED</div>
+  <div class="chhead"><h2 id="h-riposo">An angel plays from Joseph&rsquo;s book</h2><p class="meta">Caravaggio &middot; Rest on the Flight into Egypt &middot; c. 1597 &middot; Galleria Doria Pamphilj, Rome</p></div>
+  <p class="zoomlabel">Zoom on the score</p>
+  <img class="frame" src="img/riposo_zona.jpg" width="1600" height="1006" alt="Close-up of the painted part book held open by Joseph: five staves of black notes on yellowed paper" loading="lazy" decoding="async">
+  <img class="tight" src="img/riposo_rigo1.jpg" width="1600" height="274" alt="The first staff of the painted page, straightened: a decorated initial letter, then a line of notes" loading="lazy" decoding="async">
+  <p class="zoomlabel">First staff, note by note</p>
+  <div class="chart"><svg viewBox="0 0 360 80" width="100%" role="img" aria-label="Rest on the Flight into Egypt, staff 1: notes read from the painting against the real notes" xmlns="http://www.w3.org/2000/svg">
+<title>Rest on the Flight into Egypt, staff 1: notes read from the painting against the real notes</title><desc>21 notes read on this staff: 18 right, 3 wrong, 0 added; 0 real notes missed. Rings are the real notes, dots are the notes read from the painting.</desc>
+<line x1="0" x2="360" y1="66.0" y2="66.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="53.0" y2="53.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="40.0" y2="40.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="27.0" y2="27.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="14.0" y2="14.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="164.2" x2="164.2" y1="27.0" y2="20.5" stroke="#ff8a1f" stroke-width="2"/>
+<line x1="306.5" x2="306.5" y1="40.0" y2="46.5" stroke="#ff8a1f" stroke-width="2"/>
+<line x1="338.1" x2="338.1" y1="27.0" y2="33.5" stroke="#ff8a1f" stroke-width="2"/>
+<circle cx="21.9" cy="33.5" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="37.7" cy="27.0" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="53.5" cy="20.5" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="69.3" cy="14.0" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="85.1" cy="20.5" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="101.0" cy="27.0" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="116.8" cy="33.5" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="132.6" cy="40.0" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="148.4" cy="46.5" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="164.2" cy="27.0" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="180.0" cy="33.5" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="195.8" cy="33.5" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="211.6" cy="40.0" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="227.4" cy="46.5" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="243.2" cy="40.0" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="259.0" cy="33.5" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="274.9" cy="33.5" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="290.7" cy="46.5" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="306.5" cy="40.0" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="322.3" cy="33.5" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="338.1" cy="27.0" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="21.9" cy="33.5" r="4.4" fill="#2fe07a"/>
+<circle cx="37.7" cy="27.0" r="4.4" fill="#2fe07a"/>
+<circle cx="53.5" cy="20.5" r="4.4" fill="#2fe07a"/>
+<circle cx="69.3" cy="14.0" r="4.4" fill="#2fe07a"/>
+<circle cx="85.1" cy="20.5" r="4.4" fill="#2fe07a"/>
+<circle cx="101.0" cy="27.0" r="4.4" fill="#2fe07a"/>
+<circle cx="116.8" cy="33.5" r="4.4" fill="#2fe07a"/>
+<circle cx="132.6" cy="40.0" r="4.4" fill="#2fe07a"/>
+<circle cx="148.4" cy="46.5" r="4.4" fill="#2fe07a"/>
+<circle cx="164.2" cy="20.5" r="5.7" fill="#ff8a1f"/>
+<circle cx="180.0" cy="33.5" r="4.4" fill="#2fe07a"/>
+<circle cx="195.8" cy="33.5" r="4.4" fill="#2fe07a"/>
+<circle cx="211.6" cy="40.0" r="4.4" fill="#2fe07a"/>
+<circle cx="227.4" cy="46.5" r="4.4" fill="#2fe07a"/>
+<circle cx="243.2" cy="40.0" r="4.4" fill="#2fe07a"/>
+<circle cx="259.0" cy="33.5" r="4.4" fill="#2fe07a"/>
+<circle cx="274.9" cy="33.5" r="4.4" fill="#2fe07a"/>
+<circle cx="290.7" cy="46.5" r="4.4" fill="#2fe07a"/>
+<circle cx="306.5" cy="46.5" r="5.7" fill="#ff8a1f"/>
+<circle cx="322.3" cy="33.5" r="4.4" fill="#2fe07a"/>
+<circle cx="338.1" cy="33.5" r="5.7" fill="#ff8a1f"/>
+</svg></div>
+  <div class="legend"><span><i class="ring"></i>real note</span><span><i style="background:var(--ok)"></i>read right</span><span><i style="background:var(--off)"></i>read wrong or added</span><span><i class="ring"></i>ring alone: missed</span></div><p class="counts">Whole page: 103 read right, 5 wrong, 4 added, 19 real notes missed.</p>
+  <div class="two"><div><div class="n" style="color:var(--ok)">92%</div><div class="t">First reading<br>103 of 112 notes</div></div><div><div class="n" style="color:var(--ok)">92%</div><div class="t">Second reading<br>102 of 111 notes</div></div></div><p class="agree">The two readings agree with each other on <b>93%</b> of the notes.</p>
+  <p class="piece">The music: <b>&laquo;Quam pulchra es&raquo;</b>, a motet by Noël Bauldeweyn, cantus (top) voice.</p>
+  <div class="audio" role="group" aria-label="Listen"><button type="button" class="play" aria-pressed="false" aria-label="Play the notes as we read them from the painting, Rest on the Flight"><span class="st">Play</span><span class="lb"><span class="ic" aria-hidden="true">&#9654;</span> As painted</span><span class="bar" aria-hidden="true"></span></button><audio preload="none" src="audio/riposo_painted.mp3"></audio><button type="button" class="play b2" aria-pressed="false" aria-label="Play the real notes of the same stretch of Quam pulchra es"><span class="st">Play</span><span class="lb"><span class="ic" aria-hidden="true">&#9654;</span> The real piece</span><span class="bar" aria-hidden="true"></span></button><audio preload="none" src="audio/riposo_real.mp3"></audio></div>
+  <p class="fine">The real piece includes the notes the readings skipped, so it runs longer.</p>
+  <details class="more-staves"><summary>Show the other staves</summary><p class="stafflab">Staff 2</p><div class="chart"><svg viewBox="0 0 360 80" width="100%" role="img" aria-label="Rest on the Flight into Egypt, staff 2: notes read from the painting against the real notes" xmlns="http://www.w3.org/2000/svg">
+<title>Rest on the Flight into Egypt, staff 2: notes read from the painting against the real notes</title><desc>25 notes read on this staff: 25 right, 0 wrong, 0 added; 14 real notes missed. Rings are the real notes, dots are the notes read from the painting.</desc>
+<line x1="0" x2="360" y1="66.0" y2="66.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="53.0" y2="53.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="40.0" y2="40.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="27.0" y2="27.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="14.0" y2="14.0" stroke="#6a6a6a" stroke-width="1"/>
+<circle cx="18.3" cy="33.5" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="26.8" cy="33.5" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="35.3" cy="40.0" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="43.8" cy="33.5" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="52.3" cy="33.5" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="60.8" cy="46.5" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="69.3" cy="40.0" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="77.8" cy="33.5" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="86.4" cy="27.0" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="94.9" cy="33.5" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="103.4" cy="33.5" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="111.9" cy="40.0" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="120.4" cy="33.5" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="128.9" cy="14.0" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="137.4" cy="20.5" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="145.9" cy="20.5" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="154.5" cy="27.0" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="163.0" cy="33.5" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="171.5" cy="27.0" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="180.0" cy="14.0" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="188.5" cy="20.5" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="197.0" cy="20.5" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="205.5" cy="20.5" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="214.1" cy="20.5" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="222.6" cy="27.0" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="231.1" cy="33.5" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="239.6" cy="27.0" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="248.1" cy="14.0" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="256.6" cy="20.5" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="265.1" cy="20.5" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="273.6" cy="27.0" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="282.2" cy="33.5" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="290.7" cy="27.0" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="299.2" cy="20.5" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="307.7" cy="33.5" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="316.2" cy="14.0" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="324.7" cy="20.5" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="333.2" cy="20.5" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="341.7" cy="27.0" r="4.7" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="18.3" cy="33.5" r="2.4" fill="#2fe07a"/>
+<circle cx="26.8" cy="33.5" r="2.4" fill="#2fe07a"/>
+<circle cx="35.3" cy="40.0" r="2.4" fill="#2fe07a"/>
+<circle cx="43.8" cy="33.5" r="2.4" fill="#2fe07a"/>
+<circle cx="52.3" cy="33.5" r="2.4" fill="#2fe07a"/>
+<circle cx="60.8" cy="46.5" r="2.4" fill="#2fe07a"/>
+<circle cx="69.3" cy="40.0" r="2.4" fill="#2fe07a"/>
+<circle cx="77.8" cy="33.5" r="2.4" fill="#2fe07a"/>
+<circle cx="86.4" cy="27.0" r="2.4" fill="#2fe07a"/>
+<circle cx="94.9" cy="33.5" r="2.4" fill="#2fe07a"/>
+<circle cx="103.4" cy="33.5" r="2.4" fill="#2fe07a"/>
+<circle cx="111.9" cy="40.0" r="2.4" fill="#2fe07a"/>
+<circle cx="163.0" cy="33.5" r="2.4" fill="#2fe07a"/>
+<circle cx="180.0" cy="14.0" r="2.4" fill="#2fe07a"/>
+<circle cx="205.5" cy="20.5" r="2.4" fill="#2fe07a"/>
+<circle cx="214.1" cy="20.5" r="2.4" fill="#2fe07a"/>
+<circle cx="222.6" cy="27.0" r="2.4" fill="#2fe07a"/>
+<circle cx="231.1" cy="33.5" r="2.4" fill="#2fe07a"/>
+<circle cx="239.6" cy="27.0" r="2.4" fill="#2fe07a"/>
+<circle cx="248.1" cy="14.0" r="2.4" fill="#2fe07a"/>
+<circle cx="265.1" cy="20.5" r="2.4" fill="#2fe07a"/>
+<circle cx="299.2" cy="20.5" r="2.4" fill="#2fe07a"/>
+<circle cx="324.7" cy="20.5" r="2.4" fill="#2fe07a"/>
+<circle cx="333.2" cy="20.5" r="2.4" fill="#2fe07a"/>
+<circle cx="341.7" cy="27.0" r="2.4" fill="#2fe07a"/>
+</svg></div><p class="stafflab">Staff 3</p><div class="chart"><svg viewBox="0 0 360 80" width="100%" role="img" aria-label="Rest on the Flight into Egypt, staff 3: notes read from the painting against the real notes" xmlns="http://www.w3.org/2000/svg">
+<title>Rest on the Flight into Egypt, staff 3: notes read from the painting against the real notes</title><desc>26 notes read on this staff: 24 right, 1 wrong, 1 added; 2 real notes missed. Rings are the real notes, dots are the notes read from the painting.</desc>
+<line x1="0" x2="360" y1="66.0" y2="66.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="53.0" y2="53.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="40.0" y2="40.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="27.0" y2="27.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="14.0" y2="14.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="150.4" x2="150.4" y1="53.0" y2="46.5" stroke="#ff8a1f" stroke-width="2"/>
+<circle cx="19.9" cy="33.5" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="31.8" cy="27.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="43.6" cy="33.5" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="55.5" cy="40.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="67.4" cy="46.5" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="79.2" cy="40.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="91.1" cy="33.5" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="102.9" cy="40.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="114.8" cy="53.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="138.5" cy="53.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="150.4" cy="53.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="162.2" cy="53.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="174.1" cy="46.5" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="185.9" cy="53.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="197.8" cy="53.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="209.6" cy="59.5" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="221.5" cy="53.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="233.4" cy="27.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="245.2" cy="20.5" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="257.1" cy="27.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="268.9" cy="40.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="280.8" cy="20.5" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="292.6" cy="27.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="304.5" cy="33.5" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="316.4" cy="33.5" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="328.2" cy="40.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="340.1" cy="33.5" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="19.9" cy="33.5" r="3.3" fill="#2fe07a"/>
+<circle cx="43.6" cy="33.5" r="3.3" fill="#2fe07a"/>
+<circle cx="55.5" cy="40.0" r="3.3" fill="#2fe07a"/>
+<circle cx="67.4" cy="46.5" r="3.3" fill="#2fe07a"/>
+<circle cx="91.1" cy="33.5" r="3.3" fill="#2fe07a"/>
+<circle cx="102.9" cy="40.0" r="3.3" fill="#2fe07a"/>
+<circle cx="114.8" cy="53.0" r="3.3" fill="#2fe07a"/>
+<circle cx="126.6" cy="46.5" r="4.3" fill="#ff8a1f"/>
+<circle cx="138.5" cy="53.0" r="3.3" fill="#2fe07a"/>
+<circle cx="150.4" cy="46.5" r="4.3" fill="#ff8a1f"/>
+<circle cx="162.2" cy="53.0" r="3.3" fill="#2fe07a"/>
+<circle cx="174.1" cy="46.5" r="3.3" fill="#2fe07a"/>
+<circle cx="185.9" cy="53.0" r="3.3" fill="#2fe07a"/>
+<circle cx="197.8" cy="53.0" r="3.3" fill="#2fe07a"/>
+<circle cx="209.6" cy="59.5" r="3.3" fill="#2fe07a"/>
+<circle cx="221.5" cy="53.0" r="3.3" fill="#2fe07a"/>
+<circle cx="233.4" cy="27.0" r="3.3" fill="#2fe07a"/>
+<circle cx="245.2" cy="20.5" r="3.3" fill="#2fe07a"/>
+<circle cx="257.1" cy="27.0" r="3.3" fill="#2fe07a"/>
+<circle cx="268.9" cy="40.0" r="3.3" fill="#2fe07a"/>
+<circle cx="280.8" cy="20.5" r="3.3" fill="#2fe07a"/>
+<circle cx="292.6" cy="27.0" r="3.3" fill="#2fe07a"/>
+<circle cx="304.5" cy="33.5" r="3.3" fill="#2fe07a"/>
+<circle cx="316.4" cy="33.5" r="3.3" fill="#2fe07a"/>
+<circle cx="328.2" cy="40.0" r="3.3" fill="#2fe07a"/>
+<circle cx="340.1" cy="33.5" r="3.3" fill="#2fe07a"/>
+</svg></div><p class="stafflab">Staff 4</p><div class="chart"><svg viewBox="0 0 360 86" width="100%" role="img" aria-label="Rest on the Flight into Egypt, staff 4: notes read from the painting against the real notes" xmlns="http://www.w3.org/2000/svg">
+<title>Rest on the Flight into Egypt, staff 4: notes read from the painting against the real notes</title><desc>17 notes read on this staff: 15 right, 1 wrong, 1 added; 3 real notes missed. Rings are the real notes, dots are the notes read from the painting.</desc>
+<line x1="0" x2="360" y1="72.5" y2="72.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="59.5" y2="59.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="46.5" y2="46.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="33.5" y2="33.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="20.5" y2="20.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="105.3" x2="105.3" y1="20.5" y2="27.0" stroke="#ff8a1f" stroke-width="2"/>
+<circle cx="22.3" cy="14.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="38.9" cy="40.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="55.5" cy="33.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="72.1" cy="27.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="105.3" cy="20.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="121.9" cy="33.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="138.5" cy="40.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="155.1" cy="46.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="171.7" cy="53.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="188.3" cy="33.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="204.9" cy="40.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="221.5" cy="40.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="238.1" cy="46.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="254.7" cy="53.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="271.3" cy="46.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="287.9" cy="40.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="304.5" cy="59.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="321.1" cy="53.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="337.7" cy="46.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="22.3" cy="14.0" r="4.7" fill="#2fe07a"/>
+<circle cx="38.9" cy="40.0" r="4.7" fill="#2fe07a"/>
+<circle cx="55.5" cy="33.5" r="4.7" fill="#2fe07a"/>
+<circle cx="72.1" cy="27.0" r="4.7" fill="#2fe07a"/>
+<circle cx="88.7" cy="14.0" r="6.0" fill="#ff8a1f"/>
+<circle cx="105.3" cy="27.0" r="6.0" fill="#ff8a1f"/>
+<circle cx="121.9" cy="33.5" r="4.7" fill="#2fe07a"/>
+<circle cx="138.5" cy="40.0" r="4.7" fill="#2fe07a"/>
+<circle cx="155.1" cy="46.5" r="4.7" fill="#2fe07a"/>
+<circle cx="171.7" cy="53.0" r="4.7" fill="#2fe07a"/>
+<circle cx="188.3" cy="33.5" r="4.7" fill="#2fe07a"/>
+<circle cx="204.9" cy="40.0" r="4.7" fill="#2fe07a"/>
+<circle cx="221.5" cy="40.0" r="4.7" fill="#2fe07a"/>
+<circle cx="238.1" cy="46.5" r="4.7" fill="#2fe07a"/>
+<circle cx="254.7" cy="53.0" r="4.7" fill="#2fe07a"/>
+<circle cx="271.3" cy="46.5" r="4.7" fill="#2fe07a"/>
+<circle cx="287.9" cy="40.0" r="4.7" fill="#2fe07a"/>
+</svg></div><p class="stafflab">Staff 5</p><div class="chart"><svg viewBox="0 0 360 80" width="100%" role="img" aria-label="Rest on the Flight into Egypt, staff 5: notes read from the painting against the real notes" xmlns="http://www.w3.org/2000/svg">
+<title>Rest on the Flight into Egypt, staff 5: notes read from the painting against the real notes</title><desc>23 notes read on this staff: 21 right, 0 wrong, 2 added; 0 real notes missed. Rings are the real notes, dots are the notes read from the painting.</desc>
+<line x1="0" x2="360" y1="66.0" y2="66.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="53.0" y2="53.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="40.0" y2="40.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="27.0" y2="27.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="14.0" y2="14.0" stroke="#6a6a6a" stroke-width="1"/>
+<circle cx="21.2" cy="33.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="35.7" cy="27.0" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="64.5" cy="33.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="79.0" cy="33.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="93.4" cy="40.0" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="107.8" cy="46.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="122.3" cy="53.0" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="136.7" cy="40.0" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="151.1" cy="33.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="165.6" cy="27.0" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="180.0" cy="40.0" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="194.4" cy="20.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="208.9" cy="27.0" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="223.3" cy="33.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="237.7" cy="27.0" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="266.6" cy="20.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="281.0" cy="20.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="295.5" cy="33.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="309.9" cy="27.0" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="324.3" cy="20.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="338.8" cy="33.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="21.2" cy="33.5" r="4.1" fill="#2fe07a"/>
+<circle cx="35.7" cy="27.0" r="4.1" fill="#2fe07a"/>
+<circle cx="50.1" cy="33.5" r="5.2" fill="#ff8a1f"/>
+<circle cx="64.5" cy="33.5" r="4.1" fill="#2fe07a"/>
+<circle cx="79.0" cy="33.5" r="4.1" fill="#2fe07a"/>
+<circle cx="93.4" cy="40.0" r="4.1" fill="#2fe07a"/>
+<circle cx="107.8" cy="46.5" r="4.1" fill="#2fe07a"/>
+<circle cx="122.3" cy="53.0" r="4.1" fill="#2fe07a"/>
+<circle cx="136.7" cy="40.0" r="4.1" fill="#2fe07a"/>
+<circle cx="151.1" cy="33.5" r="4.1" fill="#2fe07a"/>
+<circle cx="165.6" cy="27.0" r="4.1" fill="#2fe07a"/>
+<circle cx="180.0" cy="40.0" r="4.1" fill="#2fe07a"/>
+<circle cx="194.4" cy="20.5" r="4.1" fill="#2fe07a"/>
+<circle cx="208.9" cy="27.0" r="4.1" fill="#2fe07a"/>
+<circle cx="223.3" cy="33.5" r="4.1" fill="#2fe07a"/>
+<circle cx="237.7" cy="27.0" r="4.1" fill="#2fe07a"/>
+<circle cx="252.2" cy="20.5" r="5.2" fill="#ff8a1f"/>
+<circle cx="266.6" cy="20.5" r="4.1" fill="#2fe07a"/>
+<circle cx="281.0" cy="20.5" r="4.1" fill="#2fe07a"/>
+<circle cx="295.5" cy="33.5" r="4.1" fill="#2fe07a"/>
+<circle cx="309.9" cy="27.0" r="4.1" fill="#2fe07a"/>
+<circle cx="324.3" cy="20.5" r="4.1" fill="#2fe07a"/>
+<circle cx="338.8" cy="33.5" r="4.1" fill="#2fe07a"/>
+</svg></div></details>
+</section>
+<section class="chapter" id="ambassadors" aria-labelledby="h-amb">
+  <div class="chnum">02 / 07 &mdash; SOLVED</div>
+  <div class="chhead"><h2 id="h-amb">A hymnbook between two ambassadors</h2><p class="meta">Hans Holbein the Younger &middot; The Ambassadors &middot; 1533 &middot; National Gallery, London</p></div>
+  <img class="full" src="img/ambasciatori_intero.jpg" width="1400" height="1380" alt="Holbein, The Ambassadors: two richly dressed men stand either side of a shelf of instruments and globes; a hymnbook lies open on the lower shelf" loading="lazy" decoding="async">
+  <p class="zoomlabel">Zoom on the score</p>
+  <img class="frame" src="img/ambasciatori_zona.jpg" width="1600" height="664" alt="The open hymnbook on the lower shelf, with a large decorated initial and staves of notes with words underneath" loading="lazy" decoding="async">
+  <img class="tight" src="img/ambasciatori_pagina.jpg" width="1600" height="743" alt="The left page of the hymnbook up close: staves of black notes with German words underneath" loading="lazy" decoding="async">
+  <p class="zoomlabel">First staff, note by note</p>
+  <div class="chart"><svg viewBox="0 0 360 80" width="100%" role="img" aria-label="The Ambassadors, staff 1: notes read from the painting against the real notes" xmlns="http://www.w3.org/2000/svg">
+<title>The Ambassadors, staff 1: notes read from the painting against the real notes</title><desc>26 notes read on this staff: 25 right, 1 wrong, 0 added; 0 real notes missed. Rings are the real notes, dots are the notes read from the painting.</desc>
+<line x1="0" x2="360" y1="66.0" y2="66.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="53.0" y2="53.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="40.0" y2="40.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="27.0" y2="27.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="14.0" y2="14.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="237.5" x2="237.5" y1="27.0" y2="33.5" stroke="#ff8a1f" stroke-width="2"/>
+<circle cx="20.4" cy="33.5" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="33.2" cy="40.0" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="45.9" cy="33.5" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="58.7" cy="59.5" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="71.5" cy="53.0" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="84.2" cy="46.5" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="97.0" cy="40.0" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="109.8" cy="33.5" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="122.5" cy="40.0" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="135.3" cy="46.5" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="148.1" cy="53.0" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="160.8" cy="59.5" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="173.6" cy="14.0" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="186.4" cy="27.0" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="199.2" cy="33.5" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="211.9" cy="33.5" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="224.7" cy="14.0" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="237.5" cy="27.0" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="250.2" cy="20.5" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="263.0" cy="14.0" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="275.8" cy="27.0" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="288.5" cy="40.0" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="301.3" cy="27.0" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="314.1" cy="33.5" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="326.8" cy="40.0" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="339.6" cy="53.0" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="20.4" cy="33.5" r="3.6" fill="#2fe07a"/>
+<circle cx="33.2" cy="40.0" r="3.6" fill="#2fe07a"/>
+<circle cx="45.9" cy="33.5" r="3.6" fill="#2fe07a"/>
+<circle cx="58.7" cy="59.5" r="3.6" fill="#2fe07a"/>
+<circle cx="71.5" cy="53.0" r="3.6" fill="#2fe07a"/>
+<circle cx="84.2" cy="46.5" r="3.6" fill="#2fe07a"/>
+<circle cx="97.0" cy="40.0" r="3.6" fill="#2fe07a"/>
+<circle cx="109.8" cy="33.5" r="3.6" fill="#2fe07a"/>
+<circle cx="122.5" cy="40.0" r="3.6" fill="#2fe07a"/>
+<circle cx="135.3" cy="46.5" r="3.6" fill="#2fe07a"/>
+<circle cx="148.1" cy="53.0" r="3.6" fill="#2fe07a"/>
+<circle cx="160.8" cy="59.5" r="3.6" fill="#2fe07a"/>
+<circle cx="173.6" cy="14.0" r="3.6" fill="#2fe07a"/>
+<circle cx="186.4" cy="27.0" r="3.6" fill="#2fe07a"/>
+<circle cx="199.2" cy="33.5" r="3.6" fill="#2fe07a"/>
+<circle cx="211.9" cy="33.5" r="3.6" fill="#2fe07a"/>
+<circle cx="224.7" cy="14.0" r="3.6" fill="#2fe07a"/>
+<circle cx="237.5" cy="33.5" r="4.6" fill="#ff8a1f"/>
+<circle cx="250.2" cy="20.5" r="3.6" fill="#2fe07a"/>
+<circle cx="263.0" cy="14.0" r="3.6" fill="#2fe07a"/>
+<circle cx="275.8" cy="27.0" r="3.6" fill="#2fe07a"/>
+<circle cx="288.5" cy="40.0" r="3.6" fill="#2fe07a"/>
+<circle cx="301.3" cy="27.0" r="3.6" fill="#2fe07a"/>
+<circle cx="314.1" cy="33.5" r="3.6" fill="#2fe07a"/>
+<circle cx="326.8" cy="40.0" r="3.6" fill="#2fe07a"/>
+<circle cx="339.6" cy="53.0" r="3.6" fill="#2fe07a"/>
+</svg></div>
+  <div class="legend"><span><i class="ring"></i>real note</span><span><i style="background:var(--ok)"></i>read right</span><span><i style="background:var(--off)"></i>read wrong or added</span><span><i class="ring"></i>ring alone: missed</span></div><p class="counts">Whole page: 116 read right, 1 wrong, 0 added, 1 real notes missed.</p>
+  <div class="two"><div><div class="n" style="color:var(--ok)">80%</div><div class="t">First reading<br>99 of 123 notes</div></div><div><div class="n" style="color:var(--ok)">99%</div><div class="t">Second reading<br>116 of 117 notes</div></div></div><p class="agree">The two readings agree with each other on <b>91%</b> of the notes.</p>
+  <p class="piece">The music: <b>&laquo;Komm, Heiliger Geist, Herre Gott&raquo;</b>, a Lutheran hymn by Johann Walter (1524), tenor voice.</p>
+  <div class="audio" role="group" aria-label="Listen"><button type="button" class="play" aria-pressed="false" aria-label="Play the notes as we read them from the painting, The Ambassadors"><span class="st">Play</span><span class="lb"><span class="ic" aria-hidden="true">&#9654;</span> As painted</span><span class="bar" aria-hidden="true"></span></button><audio preload="none" src="audio/ambassadors_painted.mp3"></audio><button type="button" class="play b2" aria-pressed="false" aria-label="Play the real notes of the same stretch of Komm, Heiliger Geist"><span class="st">Play</span><span class="lb"><span class="ic" aria-hidden="true">&#9654;</span> The real piece</span><span class="bar" aria-hidden="true"></span></button><audio preload="none" src="audio/ambassadors_real.mp3"></audio></div>
+  <p class="fine">For this hymn the real notes come from a nineteenth-century edition of the 1524 book.</p>
+  <details class="more-staves"><summary>Show the other staves</summary><p class="stafflab">Staff 2</p><div class="chart"><svg viewBox="0 0 360 93" width="100%" role="img" aria-label="The Ambassadors, staff 2: notes read from the painting against the real notes" xmlns="http://www.w3.org/2000/svg">
+<title>The Ambassadors, staff 2: notes read from the painting against the real notes</title><desc>28 notes read on this staff: 28 right, 0 wrong, 0 added; 0 real notes missed. Rings are the real notes, dots are the notes read from the painting.</desc>
+<line x1="0" x2="360" y1="66.0" y2="66.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="53.0" y2="53.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="40.0" y2="40.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="27.0" y2="27.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="14.0" y2="14.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="142.2" x2="158.5" y1="79.0" y2="79.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="142.2" x2="158.5" y1="79.0" y2="79.0" stroke="#6a6a6a" stroke-width="1"/>
+<circle cx="19.9" cy="40.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="31.8" cy="46.5" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="43.6" cy="53.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="55.5" cy="46.5" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="67.4" cy="40.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="79.2" cy="33.5" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="91.1" cy="27.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="102.9" cy="40.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="114.8" cy="46.5" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="126.6" cy="59.5" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="138.5" cy="53.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="150.4" cy="79.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="162.2" cy="66.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="174.1" cy="59.5" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="185.9" cy="53.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="197.8" cy="66.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="209.6" cy="72.5" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="221.5" cy="53.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="233.4" cy="59.5" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="245.2" cy="53.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="257.1" cy="53.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="268.9" cy="46.5" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="280.8" cy="33.5" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="292.6" cy="40.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="304.5" cy="40.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="316.4" cy="46.5" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="328.2" cy="40.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="340.1" cy="33.5" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="19.9" cy="40.0" r="3.3" fill="#2fe07a"/>
+<circle cx="31.8" cy="46.5" r="3.3" fill="#2fe07a"/>
+<circle cx="43.6" cy="53.0" r="3.3" fill="#2fe07a"/>
+<circle cx="55.5" cy="46.5" r="3.3" fill="#2fe07a"/>
+<circle cx="67.4" cy="40.0" r="3.3" fill="#2fe07a"/>
+<circle cx="79.2" cy="33.5" r="3.3" fill="#2fe07a"/>
+<circle cx="91.1" cy="27.0" r="3.3" fill="#2fe07a"/>
+<circle cx="102.9" cy="40.0" r="3.3" fill="#2fe07a"/>
+<circle cx="114.8" cy="46.5" r="3.3" fill="#2fe07a"/>
+<circle cx="126.6" cy="59.5" r="3.3" fill="#2fe07a"/>
+<circle cx="138.5" cy="53.0" r="3.3" fill="#2fe07a"/>
+<circle cx="150.4" cy="79.0" r="3.3" fill="#2fe07a"/>
+<circle cx="162.2" cy="66.0" r="3.3" fill="#2fe07a"/>
+<circle cx="174.1" cy="59.5" r="3.3" fill="#2fe07a"/>
+<circle cx="185.9" cy="53.0" r="3.3" fill="#2fe07a"/>
+<circle cx="197.8" cy="66.0" r="3.3" fill="#2fe07a"/>
+<circle cx="209.6" cy="72.5" r="3.3" fill="#2fe07a"/>
+<circle cx="221.5" cy="53.0" r="3.3" fill="#2fe07a"/>
+<circle cx="233.4" cy="59.5" r="3.3" fill="#2fe07a"/>
+<circle cx="245.2" cy="53.0" r="3.3" fill="#2fe07a"/>
+<circle cx="257.1" cy="53.0" r="3.3" fill="#2fe07a"/>
+<circle cx="268.9" cy="46.5" r="3.3" fill="#2fe07a"/>
+<circle cx="280.8" cy="33.5" r="3.3" fill="#2fe07a"/>
+<circle cx="292.6" cy="40.0" r="3.3" fill="#2fe07a"/>
+<circle cx="304.5" cy="40.0" r="3.3" fill="#2fe07a"/>
+<circle cx="316.4" cy="46.5" r="3.3" fill="#2fe07a"/>
+<circle cx="328.2" cy="40.0" r="3.3" fill="#2fe07a"/>
+<circle cx="340.1" cy="33.5" r="3.3" fill="#2fe07a"/>
+</svg></div><p class="stafflab">Staff 3</p><div class="chart"><svg viewBox="0 0 360 86" width="100%" role="img" aria-label="The Ambassadors, staff 3: notes read from the painting against the real notes" xmlns="http://www.w3.org/2000/svg">
+<title>The Ambassadors, staff 3: notes read from the painting against the real notes</title><desc>30 notes read on this staff: 30 right, 0 wrong, 0 added; 1 real notes missed. Rings are the real notes, dots are the notes read from the painting.</desc>
+<line x1="0" x2="360" y1="72.5" y2="72.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="59.5" y2="59.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="46.5" y2="46.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="33.5" y2="33.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="20.5" y2="20.5" stroke="#6a6a6a" stroke-width="1"/>
+<circle cx="19.4" cy="33.5" r="5.5" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="30.1" cy="40.0" r="5.5" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="40.8" cy="46.5" r="5.5" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="51.5" cy="40.0" r="5.5" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="62.2" cy="33.5" r="5.5" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="72.9" cy="27.0" r="5.5" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="83.6" cy="20.5" r="5.5" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="94.3" cy="14.0" r="5.5" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="105.0" cy="27.0" r="5.5" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="115.7" cy="40.0" r="5.5" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="126.5" cy="33.5" r="5.5" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="137.2" cy="40.0" r="5.5" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="147.9" cy="40.0" r="5.5" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="158.6" cy="20.5" r="5.5" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="169.3" cy="33.5" r="5.5" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="180.0" cy="27.0" r="5.5" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="190.7" cy="20.5" r="5.5" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="201.4" cy="33.5" r="5.5" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="212.1" cy="46.5" r="5.5" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="222.8" cy="33.5" r="5.5" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="233.5" cy="40.0" r="5.5" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="244.3" cy="46.5" r="5.5" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="255.0" cy="59.5" r="5.5" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="265.7" cy="46.5" r="5.5" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="276.4" cy="53.0" r="5.5" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="287.1" cy="59.5" r="5.5" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="297.8" cy="53.0" r="5.5" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="308.5" cy="46.5" r="5.5" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="319.2" cy="40.0" r="5.5" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="329.9" cy="33.5" r="5.5" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="340.6" cy="46.5" r="5.5" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="19.4" cy="33.5" r="3.0" fill="#2fe07a"/>
+<circle cx="30.1" cy="40.0" r="3.0" fill="#2fe07a"/>
+<circle cx="40.8" cy="46.5" r="3.0" fill="#2fe07a"/>
+<circle cx="51.5" cy="40.0" r="3.0" fill="#2fe07a"/>
+<circle cx="62.2" cy="33.5" r="3.0" fill="#2fe07a"/>
+<circle cx="83.6" cy="20.5" r="3.0" fill="#2fe07a"/>
+<circle cx="94.3" cy="14.0" r="3.0" fill="#2fe07a"/>
+<circle cx="105.0" cy="27.0" r="3.0" fill="#2fe07a"/>
+<circle cx="115.7" cy="40.0" r="3.0" fill="#2fe07a"/>
+<circle cx="126.5" cy="33.5" r="3.0" fill="#2fe07a"/>
+<circle cx="137.2" cy="40.0" r="3.0" fill="#2fe07a"/>
+<circle cx="147.9" cy="40.0" r="3.0" fill="#2fe07a"/>
+<circle cx="158.6" cy="20.5" r="3.0" fill="#2fe07a"/>
+<circle cx="169.3" cy="33.5" r="3.0" fill="#2fe07a"/>
+<circle cx="180.0" cy="27.0" r="3.0" fill="#2fe07a"/>
+<circle cx="190.7" cy="20.5" r="3.0" fill="#2fe07a"/>
+<circle cx="201.4" cy="33.5" r="3.0" fill="#2fe07a"/>
+<circle cx="212.1" cy="46.5" r="3.0" fill="#2fe07a"/>
+<circle cx="222.8" cy="33.5" r="3.0" fill="#2fe07a"/>
+<circle cx="233.5" cy="40.0" r="3.0" fill="#2fe07a"/>
+<circle cx="244.3" cy="46.5" r="3.0" fill="#2fe07a"/>
+<circle cx="255.0" cy="59.5" r="3.0" fill="#2fe07a"/>
+<circle cx="265.7" cy="46.5" r="3.0" fill="#2fe07a"/>
+<circle cx="276.4" cy="53.0" r="3.0" fill="#2fe07a"/>
+<circle cx="287.1" cy="59.5" r="3.0" fill="#2fe07a"/>
+<circle cx="297.8" cy="53.0" r="3.0" fill="#2fe07a"/>
+<circle cx="308.5" cy="46.5" r="3.0" fill="#2fe07a"/>
+<circle cx="319.2" cy="40.0" r="3.0" fill="#2fe07a"/>
+<circle cx="329.9" cy="33.5" r="3.0" fill="#2fe07a"/>
+<circle cx="340.6" cy="46.5" r="3.0" fill="#2fe07a"/>
+</svg></div><p class="stafflab">Staff 4</p><div class="chart"><svg viewBox="0 0 360 93" width="100%" role="img" aria-label="The Ambassadors, staff 4: notes read from the painting against the real notes" xmlns="http://www.w3.org/2000/svg">
+<title>The Ambassadors, staff 4: notes read from the painting against the real notes</title><desc>33 notes read on this staff: 33 right, 0 wrong, 0 added; 0 real notes missed. Rings are the real notes, dots are the notes read from the painting.</desc>
+<line x1="0" x2="360" y1="66.0" y2="66.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="53.0" y2="53.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="40.0" y2="40.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="27.0" y2="27.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="14.0" y2="14.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="32.3" x2="46.0" y1="79.0" y2="79.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="32.3" x2="46.0" y1="79.0" y2="79.0" stroke="#6a6a6a" stroke-width="1"/>
+<circle cx="19.0" cy="46.5" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="29.1" cy="53.0" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="39.2" cy="79.0" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="49.2" cy="66.0" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="59.3" cy="59.5" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="69.3" cy="53.0" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="79.4" cy="66.0" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="89.5" cy="72.5" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="99.5" cy="53.0" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="109.6" cy="59.5" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="119.6" cy="53.0" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="129.7" cy="46.5" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="139.8" cy="33.5" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="149.8" cy="40.0" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="159.9" cy="46.5" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="169.9" cy="59.5" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="180.0" cy="53.0" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="190.1" cy="46.5" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="200.1" cy="59.5" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="210.2" cy="66.0" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="220.2" cy="59.5" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="230.3" cy="59.5" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="240.4" cy="53.0" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="250.4" cy="46.5" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="260.5" cy="40.0" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="270.5" cy="33.5" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="280.6" cy="53.0" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="290.7" cy="40.0" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="300.7" cy="46.5" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="310.8" cy="53.0" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="320.8" cy="59.5" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="330.9" cy="53.0" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="341.0" cy="59.5" r="5.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="19.0" cy="46.5" r="2.8" fill="#2fe07a"/>
+<circle cx="29.1" cy="53.0" r="2.8" fill="#2fe07a"/>
+<circle cx="39.2" cy="79.0" r="2.8" fill="#2fe07a"/>
+<circle cx="49.2" cy="66.0" r="2.8" fill="#2fe07a"/>
+<circle cx="59.3" cy="59.5" r="2.8" fill="#2fe07a"/>
+<circle cx="69.3" cy="53.0" r="2.8" fill="#2fe07a"/>
+<circle cx="79.4" cy="66.0" r="2.8" fill="#2fe07a"/>
+<circle cx="89.5" cy="72.5" r="2.8" fill="#2fe07a"/>
+<circle cx="99.5" cy="53.0" r="2.8" fill="#2fe07a"/>
+<circle cx="109.6" cy="59.5" r="2.8" fill="#2fe07a"/>
+<circle cx="119.6" cy="53.0" r="2.8" fill="#2fe07a"/>
+<circle cx="129.7" cy="46.5" r="2.8" fill="#2fe07a"/>
+<circle cx="139.8" cy="33.5" r="2.8" fill="#2fe07a"/>
+<circle cx="149.8" cy="40.0" r="2.8" fill="#2fe07a"/>
+<circle cx="159.9" cy="46.5" r="2.8" fill="#2fe07a"/>
+<circle cx="169.9" cy="59.5" r="2.8" fill="#2fe07a"/>
+<circle cx="180.0" cy="53.0" r="2.8" fill="#2fe07a"/>
+<circle cx="190.1" cy="46.5" r="2.8" fill="#2fe07a"/>
+<circle cx="200.1" cy="59.5" r="2.8" fill="#2fe07a"/>
+<circle cx="210.2" cy="66.0" r="2.8" fill="#2fe07a"/>
+<circle cx="220.2" cy="59.5" r="2.8" fill="#2fe07a"/>
+<circle cx="230.3" cy="59.5" r="2.8" fill="#2fe07a"/>
+<circle cx="240.4" cy="53.0" r="2.8" fill="#2fe07a"/>
+<circle cx="250.4" cy="46.5" r="2.8" fill="#2fe07a"/>
+<circle cx="260.5" cy="40.0" r="2.8" fill="#2fe07a"/>
+<circle cx="270.5" cy="33.5" r="2.8" fill="#2fe07a"/>
+<circle cx="280.6" cy="53.0" r="2.8" fill="#2fe07a"/>
+<circle cx="290.7" cy="40.0" r="2.8" fill="#2fe07a"/>
+<circle cx="300.7" cy="46.5" r="2.8" fill="#2fe07a"/>
+<circle cx="310.8" cy="53.0" r="2.8" fill="#2fe07a"/>
+<circle cx="320.8" cy="59.5" r="2.8" fill="#2fe07a"/>
+<circle cx="330.9" cy="53.0" r="2.8" fill="#2fe07a"/>
+<circle cx="341.0" cy="59.5" r="2.8" fill="#2fe07a"/>
+</svg></div></details>
+</section>
+<section class="chapter" id="ermitage" aria-labelledby="h-erm">
+  <div class="chnum">03 / 07 &mdash; SOLVED</div>
+  <div class="chhead"><h2 id="h-erm">The lutenist&rsquo;s songbook</h2><p class="meta">Caravaggio &middot; The Lute Player &middot; c. 1596 &middot; Hermitage, St Petersburg</p></div>
+  <img class="full" src="img/ermitage_intero.jpg" width="1400" height="1103" alt="Caravaggio, The Lute Player (Hermitage): a boy in white sings and plays the lute; a violin and a songbook lie on the table in front of him" loading="lazy" decoding="async">
+  <div class="intro tight-top"><p>The songbook faces the lute player, so for us the music is <b>upside down</b>. We turned the page by 180&deg; before reading.</p></div>
+  <p class="zoomlabel">As we see it</p>
+  <img class="frame" src="img/ermitage_zona.jpg" width="1600" height="610" alt="The songbook on the table as we see it: staves of notes running upside down, with a large decorated initial" loading="lazy" decoding="async">
+  <p class="zoomlabel">As the player sees it</p>
+  <img class="frame" src="img/ermitage_girata.jpg" width="1600" height="971" alt="The same page turned by 180 degrees, so the five staves and the decorated initial read the right way up" loading="lazy" decoding="async">
+  <p class="zoomlabel">First staff, note by note</p>
+  <div class="chart"><svg viewBox="0 0 360 80" width="100%" role="img" aria-label="The Lute Player (Hermitage), staff 1: notes read from the painting against the real notes" xmlns="http://www.w3.org/2000/svg">
+<title>The Lute Player (Hermitage), staff 1: notes read from the painting against the real notes</title><desc>23 notes read on this staff: 16 right, 4 wrong, 3 added; 5 real notes missed. Rings are the real notes, dots are the notes read from the painting.</desc>
+<line x1="0" x2="360" y1="66.0" y2="66.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="53.0" y2="53.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="40.0" y2="40.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="27.0" y2="27.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="14.0" y2="14.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="174.1" x2="174.1" y1="33.5" y2="27.0" stroke="#ff8a1f" stroke-width="2"/>
+<line x1="316.4" x2="316.4" y1="53.0" y2="46.5" stroke="#ff8a1f" stroke-width="2"/>
+<line x1="328.2" x2="328.2" y1="27.0" y2="59.5" stroke="#ff8a1f" stroke-width="2"/>
+<line x1="340.1" x2="340.1" y1="20.5" y2="59.5" stroke="#ff8a1f" stroke-width="2"/>
+<circle cx="19.9" cy="20.5" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="31.8" cy="27.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="55.5" cy="40.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="79.2" cy="33.5" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="91.1" cy="46.5" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="102.9" cy="40.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="114.8" cy="40.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="126.6" cy="53.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="138.5" cy="53.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="150.4" cy="46.5" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="162.2" cy="40.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="174.1" cy="33.5" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="185.9" cy="40.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="197.8" cy="40.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="221.5" cy="33.5" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="233.4" cy="46.5" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="245.2" cy="33.5" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="257.1" cy="40.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="268.9" cy="66.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="280.8" cy="40.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="292.6" cy="40.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="304.5" cy="53.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="316.4" cy="53.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="328.2" cy="27.0" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="340.1" cy="20.5" r="5.9" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="19.9" cy="20.5" r="3.3" fill="#2fe07a"/>
+<circle cx="31.8" cy="27.0" r="3.3" fill="#2fe07a"/>
+<circle cx="43.6" cy="40.0" r="4.3" fill="#ff8a1f"/>
+<circle cx="55.5" cy="40.0" r="3.3" fill="#2fe07a"/>
+<circle cx="67.4" cy="33.5" r="4.3" fill="#ff8a1f"/>
+<circle cx="79.2" cy="33.5" r="3.3" fill="#2fe07a"/>
+<circle cx="91.1" cy="46.5" r="3.3" fill="#2fe07a"/>
+<circle cx="114.8" cy="40.0" r="3.3" fill="#2fe07a"/>
+<circle cx="126.6" cy="53.0" r="3.3" fill="#2fe07a"/>
+<circle cx="138.5" cy="53.0" r="3.3" fill="#2fe07a"/>
+<circle cx="150.4" cy="46.5" r="3.3" fill="#2fe07a"/>
+<circle cx="162.2" cy="40.0" r="3.3" fill="#2fe07a"/>
+<circle cx="174.1" cy="27.0" r="4.3" fill="#ff8a1f"/>
+<circle cx="185.9" cy="40.0" r="3.3" fill="#2fe07a"/>
+<circle cx="197.8" cy="40.0" r="3.3" fill="#2fe07a"/>
+<circle cx="209.6" cy="27.0" r="4.3" fill="#ff8a1f"/>
+<circle cx="221.5" cy="33.5" r="3.3" fill="#2fe07a"/>
+<circle cx="233.4" cy="46.5" r="3.3" fill="#2fe07a"/>
+<circle cx="268.9" cy="66.0" r="3.3" fill="#2fe07a"/>
+<circle cx="292.6" cy="40.0" r="3.3" fill="#2fe07a"/>
+<circle cx="316.4" cy="46.5" r="4.3" fill="#ff8a1f"/>
+<circle cx="328.2" cy="59.5" r="4.3" fill="#ff8a1f"/>
+<circle cx="340.1" cy="59.5" r="4.3" fill="#ff8a1f"/>
+</svg></div>
+  <div class="legend"><span><i class="ring"></i>real note</span><span><i style="background:var(--ok)"></i>read right</span><span><i style="background:var(--off)"></i>read wrong or added</span><span><i class="ring"></i>ring alone: missed</span></div><p class="counts">Whole page: 86 read right, 15 wrong, 10 added, 9 real notes missed.</p>
+  <div class="two"><div><div class="n" style="color:var(--off)">71%</div><div class="t">First reading<br>84 of 118 notes, clef shifted</div></div><div><div class="n" style="color:var(--ok)">78%</div><div class="t">Second reading<br>86 of 111 notes</div></div></div><p class="agree">The two readings agree with each other on <b>81%</b> of the notes. The first reading put the clef one step off, which shifts every note: 25% as written, 71% once the shift is allowed for.</p>
+  <p class="piece">The music: two madrigals by Jacques Arcadelt, bass voice: the end of <b>&laquo;Se la dura durezza&raquo;</b> (staves 1&ndash;3) and the start of <b>&laquo;Voi sapete ch&rsquo;io v&rsquo;amo&raquo;</b> (staves 4&ndash;5).</p>
+  <div class="audio" role="group" aria-label="Listen"><button type="button" class="play" aria-pressed="false" aria-label="Play the notes as we read them from the painting, The Lute Player (Hermitage)"><span class="st">Play</span><span class="lb"><span class="ic" aria-hidden="true">&#9654;</span> As painted</span><span class="bar" aria-hidden="true"></span></button><audio preload="none" src="audio/lute_hermitage_painted.mp3"></audio><button type="button" class="play b2" aria-pressed="false" aria-label="Play the real notes of the same stretch of the madrigals, The Lute Player (Hermitage)"><span class="st">Play</span><span class="lb"><span class="ic" aria-hidden="true">&#9654;</span> The real piece</span><span class="bar" aria-hidden="true"></span></button><audio preload="none" src="audio/lute_hermitage_real.mp3"></audio></div>
+  <p class="fine">Two pieces share the page, so each recording has a short silence where the first ends. Bass voice, played an octave higher so that phone speakers can carry it.</p>
+  <details class="more-staves"><summary>Show the other staves</summary><p class="stafflab">Staff 2</p><div class="chart"><svg viewBox="0 0 360 93" width="100%" role="img" aria-label="The Lute Player (Hermitage), staff 2: notes read from the painting against the real notes" xmlns="http://www.w3.org/2000/svg">
+<title>The Lute Player (Hermitage), staff 2: notes read from the painting against the real notes</title><desc>25 notes read on this staff: 17 right, 5 wrong, 3 added; 1 real notes missed. Rings are the real notes, dots are the notes read from the painting.</desc>
+<line x1="0" x2="360" y1="79.0" y2="79.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="66.0" y2="66.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="53.0" y2="53.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="40.0" y2="40.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="27.0" y2="27.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="152.1" x2="169.6" y1="14.0" y2="14.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="33.2" x2="33.2" y1="53.0" y2="72.5" stroke="#ff8a1f" stroke-width="2"/>
+<line x1="45.9" x2="45.9" y1="79.0" y2="72.5" stroke="#ff8a1f" stroke-width="2"/>
+<line x1="58.7" x2="58.7" y1="66.0" y2="46.5" stroke="#ff8a1f" stroke-width="2"/>
+<line x1="122.5" x2="122.5" y1="53.0" y2="59.5" stroke="#ff8a1f" stroke-width="2"/>
+<line x1="186.4" x2="186.4" y1="27.0" y2="20.5" stroke="#ff8a1f" stroke-width="2"/>
+<circle cx="20.4" cy="59.5" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="33.2" cy="53.0" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="45.9" cy="79.0" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="58.7" cy="66.0" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="71.5" cy="46.5" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="84.2" cy="46.5" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="97.0" cy="46.5" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="109.8" cy="46.5" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="122.5" cy="53.0" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="135.3" cy="40.0" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="148.1" cy="33.5" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="186.4" cy="27.0" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="199.2" cy="66.0" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="211.9" cy="40.0" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="224.7" cy="33.5" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="237.5" cy="59.5" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="250.2" cy="59.5" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="263.0" cy="53.0" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="275.8" cy="53.0" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="288.5" cy="40.0" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="301.3" cy="33.5" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="326.8" cy="46.5" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="339.6" cy="53.0" r="6.2" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="20.4" cy="59.5" r="3.6" fill="#2fe07a"/>
+<circle cx="33.2" cy="72.5" r="4.6" fill="#ff8a1f"/>
+<circle cx="45.9" cy="72.5" r="4.6" fill="#ff8a1f"/>
+<circle cx="58.7" cy="46.5" r="4.6" fill="#ff8a1f"/>
+<circle cx="71.5" cy="46.5" r="3.6" fill="#2fe07a"/>
+<circle cx="84.2" cy="46.5" r="3.6" fill="#2fe07a"/>
+<circle cx="97.0" cy="46.5" r="3.6" fill="#2fe07a"/>
+<circle cx="109.8" cy="46.5" r="3.6" fill="#2fe07a"/>
+<circle cx="122.5" cy="59.5" r="4.6" fill="#ff8a1f"/>
+<circle cx="135.3" cy="40.0" r="3.6" fill="#2fe07a"/>
+<circle cx="148.1" cy="33.5" r="3.6" fill="#2fe07a"/>
+<circle cx="160.8" cy="14.0" r="4.6" fill="#ff8a1f"/>
+<circle cx="173.6" cy="20.5" r="4.6" fill="#ff8a1f"/>
+<circle cx="186.4" cy="20.5" r="4.6" fill="#ff8a1f"/>
+<circle cx="199.2" cy="66.0" r="3.6" fill="#2fe07a"/>
+<circle cx="211.9" cy="40.0" r="3.6" fill="#2fe07a"/>
+<circle cx="224.7" cy="33.5" r="3.6" fill="#2fe07a"/>
+<circle cx="237.5" cy="59.5" r="3.6" fill="#2fe07a"/>
+<circle cx="250.2" cy="59.5" r="3.6" fill="#2fe07a"/>
+<circle cx="275.8" cy="53.0" r="3.6" fill="#2fe07a"/>
+<circle cx="288.5" cy="40.0" r="3.6" fill="#2fe07a"/>
+<circle cx="301.3" cy="33.5" r="3.6" fill="#2fe07a"/>
+<circle cx="314.1" cy="46.5" r="4.6" fill="#ff8a1f"/>
+<circle cx="326.8" cy="46.5" r="3.6" fill="#2fe07a"/>
+<circle cx="339.6" cy="53.0" r="3.6" fill="#2fe07a"/>
+</svg></div><p class="stafflab">Staff 3</p><div class="chart"><svg viewBox="0 0 360 93" width="100%" role="img" aria-label="The Lute Player (Hermitage), staff 3: notes read from the painting against the real notes" xmlns="http://www.w3.org/2000/svg">
+<title>The Lute Player (Hermitage), staff 3: notes read from the painting against the real notes</title><desc>22 notes read on this staff: 18 right, 1 wrong, 3 added; 1 real notes missed. Rings are the real notes, dots are the notes read from the painting.</desc>
+<line x1="0" x2="360" y1="79.0" y2="79.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="66.0" y2="66.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="53.0" y2="53.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="40.0" y2="40.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="27.0" y2="27.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="227.9" x2="247.6" y1="14.0" y2="14.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="151.1" x2="151.1" y1="59.5" y2="53.0" stroke="#ff8a1f" stroke-width="2"/>
+<circle cx="21.2" cy="53.0" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="35.7" cy="33.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="50.1" cy="40.0" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="79.0" cy="40.0" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="93.4" cy="33.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="107.8" cy="53.0" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="136.7" cy="46.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="151.1" cy="59.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="165.6" cy="53.0" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="180.0" cy="79.0" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="194.4" cy="53.0" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="208.9" cy="33.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="223.3" cy="40.0" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="252.2" cy="40.0" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="266.6" cy="33.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="281.0" cy="53.0" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="295.5" cy="46.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="309.9" cy="59.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="324.3" cy="53.0" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="338.8" cy="79.0" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="21.2" cy="53.0" r="4.1" fill="#2fe07a"/>
+<circle cx="35.7" cy="33.5" r="4.1" fill="#2fe07a"/>
+<circle cx="50.1" cy="40.0" r="4.1" fill="#2fe07a"/>
+<circle cx="64.5" cy="20.5" r="5.2" fill="#ff8a1f"/>
+<circle cx="79.0" cy="40.0" r="4.1" fill="#2fe07a"/>
+<circle cx="93.4" cy="33.5" r="4.1" fill="#2fe07a"/>
+<circle cx="107.8" cy="53.0" r="4.1" fill="#2fe07a"/>
+<circle cx="122.3" cy="46.5" r="5.2" fill="#ff8a1f"/>
+<circle cx="136.7" cy="46.5" r="4.1" fill="#2fe07a"/>
+<circle cx="151.1" cy="53.0" r="5.2" fill="#ff8a1f"/>
+<circle cx="165.6" cy="53.0" r="4.1" fill="#2fe07a"/>
+<circle cx="180.0" cy="79.0" r="4.1" fill="#2fe07a"/>
+<circle cx="194.4" cy="53.0" r="4.1" fill="#2fe07a"/>
+<circle cx="208.9" cy="33.5" r="4.1" fill="#2fe07a"/>
+<circle cx="223.3" cy="40.0" r="4.1" fill="#2fe07a"/>
+<circle cx="237.7" cy="14.0" r="5.2" fill="#ff8a1f"/>
+<circle cx="252.2" cy="40.0" r="4.1" fill="#2fe07a"/>
+<circle cx="281.0" cy="53.0" r="4.1" fill="#2fe07a"/>
+<circle cx="295.5" cy="46.5" r="4.1" fill="#2fe07a"/>
+<circle cx="309.9" cy="59.5" r="4.1" fill="#2fe07a"/>
+<circle cx="324.3" cy="53.0" r="4.1" fill="#2fe07a"/>
+<circle cx="338.8" cy="79.0" r="4.1" fill="#2fe07a"/>
+</svg></div><p class="stafflab">Staff 4</p><div class="chart"><svg viewBox="0 0 360 86" width="100%" role="img" aria-label="The Lute Player (Hermitage), staff 4: notes read from the painting against the real notes" xmlns="http://www.w3.org/2000/svg">
+<title>The Lute Player (Hermitage), staff 4: notes read from the painting against the real notes</title><desc>21 notes read on this staff: 16 right, 4 wrong, 1 added; 1 real notes missed. Rings are the real notes, dots are the notes read from the painting.</desc>
+<line x1="0" x2="360" y1="72.5" y2="72.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="59.5" y2="59.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="46.5" y2="46.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="33.5" y2="33.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="20.5" y2="20.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="247.9" x2="247.9" y1="46.5" y2="53.0" stroke="#ff8a1f" stroke-width="2"/>
+<line x1="263.0" x2="263.0" y1="33.5" y2="40.0" stroke="#ff8a1f" stroke-width="2"/>
+<line x1="278.1" x2="278.1" y1="53.0" y2="59.5" stroke="#ff8a1f" stroke-width="2"/>
+<line x1="293.2" x2="293.2" y1="53.0" y2="59.5" stroke="#ff8a1f" stroke-width="2"/>
+<circle cx="21.5" cy="33.5" r="7.0" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="36.6" cy="46.5" r="7.0" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="51.7" cy="20.5" r="7.0" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="66.8" cy="46.5" r="7.0" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="81.9" cy="46.5" r="7.0" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="97.0" cy="33.5" r="7.0" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="112.1" cy="53.0" r="7.0" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="127.2" cy="27.0" r="7.0" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="142.3" cy="20.5" r="7.0" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="157.4" cy="14.0" r="7.0" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="172.5" cy="20.5" r="7.0" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="187.5" cy="46.5" r="7.0" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="202.6" cy="53.0" r="7.0" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="217.7" cy="27.0" r="7.0" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="232.8" cy="27.0" r="7.0" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="247.9" cy="46.5" r="7.0" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="263.0" cy="33.5" r="7.0" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="278.1" cy="53.0" r="7.0" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="293.2" cy="53.0" r="7.0" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="308.3" cy="27.0" r="7.0" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="323.4" cy="27.0" r="7.0" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="21.5" cy="33.5" r="4.2" fill="#2fe07a"/>
+<circle cx="36.6" cy="46.5" r="4.2" fill="#2fe07a"/>
+<circle cx="51.7" cy="20.5" r="4.2" fill="#2fe07a"/>
+<circle cx="66.8" cy="46.5" r="4.2" fill="#2fe07a"/>
+<circle cx="81.9" cy="46.5" r="4.2" fill="#2fe07a"/>
+<circle cx="97.0" cy="33.5" r="4.2" fill="#2fe07a"/>
+<circle cx="112.1" cy="53.0" r="4.2" fill="#2fe07a"/>
+<circle cx="142.3" cy="20.5" r="4.2" fill="#2fe07a"/>
+<circle cx="157.4" cy="14.0" r="4.2" fill="#2fe07a"/>
+<circle cx="172.5" cy="20.5" r="4.2" fill="#2fe07a"/>
+<circle cx="187.5" cy="46.5" r="4.2" fill="#2fe07a"/>
+<circle cx="202.6" cy="53.0" r="4.2" fill="#2fe07a"/>
+<circle cx="217.7" cy="27.0" r="4.2" fill="#2fe07a"/>
+<circle cx="232.8" cy="27.0" r="4.2" fill="#2fe07a"/>
+<circle cx="247.9" cy="53.0" r="5.4" fill="#ff8a1f"/>
+<circle cx="263.0" cy="40.0" r="5.4" fill="#ff8a1f"/>
+<circle cx="278.1" cy="59.5" r="5.4" fill="#ff8a1f"/>
+<circle cx="293.2" cy="59.5" r="5.4" fill="#ff8a1f"/>
+<circle cx="308.3" cy="27.0" r="4.2" fill="#2fe07a"/>
+<circle cx="323.4" cy="27.0" r="4.2" fill="#2fe07a"/>
+<circle cx="338.5" cy="40.0" r="5.4" fill="#ff8a1f"/>
+</svg></div><p class="stafflab">Staff 5</p><div class="chart"><svg viewBox="0 0 360 93" width="100%" role="img" aria-label="The Lute Player (Hermitage), staff 5: notes read from the painting against the real notes" xmlns="http://www.w3.org/2000/svg">
+<title>The Lute Player (Hermitage), staff 5: notes read from the painting against the real notes</title><desc>20 notes read on this staff: 19 right, 1 wrong, 0 added; 1 real notes missed. Rings are the real notes, dots are the notes read from the painting.</desc>
+<line x1="0" x2="360" y1="66.0" y2="66.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="53.0" y2="53.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="40.0" y2="40.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="27.0" y2="27.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="14.0" y2="14.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="311.5" x2="333.1" y1="79.0" y2="79.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="322.3" x2="322.3" y1="72.5" y2="79.0" stroke="#ff8a1f" stroke-width="2"/>
+<circle cx="21.9" cy="33.5" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="37.7" cy="53.0" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="53.5" cy="40.0" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="69.3" cy="40.0" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="85.1" cy="40.0" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="101.0" cy="53.0" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="116.8" cy="53.0" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="132.6" cy="33.5" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="148.4" cy="40.0" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="164.2" cy="53.0" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="180.0" cy="46.5" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="195.8" cy="46.5" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="211.6" cy="40.0" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="227.4" cy="40.0" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="243.2" cy="46.5" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="259.0" cy="46.5" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="274.9" cy="53.0" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="290.7" cy="53.0" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="306.5" cy="46.5" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="322.3" cy="72.5" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="338.1" cy="46.5" r="7.3" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="21.9" cy="33.5" r="4.4" fill="#2fe07a"/>
+<circle cx="37.7" cy="53.0" r="4.4" fill="#2fe07a"/>
+<circle cx="53.5" cy="40.0" r="4.4" fill="#2fe07a"/>
+<circle cx="69.3" cy="40.0" r="4.4" fill="#2fe07a"/>
+<circle cx="85.1" cy="40.0" r="4.4" fill="#2fe07a"/>
+<circle cx="101.0" cy="53.0" r="4.4" fill="#2fe07a"/>
+<circle cx="116.8" cy="53.0" r="4.4" fill="#2fe07a"/>
+<circle cx="132.6" cy="33.5" r="4.4" fill="#2fe07a"/>
+<circle cx="164.2" cy="53.0" r="4.4" fill="#2fe07a"/>
+<circle cx="180.0" cy="46.5" r="4.4" fill="#2fe07a"/>
+<circle cx="195.8" cy="46.5" r="4.4" fill="#2fe07a"/>
+<circle cx="211.6" cy="40.0" r="4.4" fill="#2fe07a"/>
+<circle cx="227.4" cy="40.0" r="4.4" fill="#2fe07a"/>
+<circle cx="243.2" cy="46.5" r="4.4" fill="#2fe07a"/>
+<circle cx="259.0" cy="46.5" r="4.4" fill="#2fe07a"/>
+<circle cx="274.9" cy="53.0" r="4.4" fill="#2fe07a"/>
+<circle cx="290.7" cy="53.0" r="4.4" fill="#2fe07a"/>
+<circle cx="306.5" cy="46.5" r="4.4" fill="#2fe07a"/>
+<circle cx="322.3" cy="79.0" r="5.7" fill="#ff8a1f"/>
+<circle cx="338.1" cy="46.5" r="4.4" fill="#2fe07a"/>
+</svg></div></details>
+</section>
+<section class="chapter" id="newyork" aria-labelledby="h-ny">
+  <div class="chnum">04 / 07 &mdash; SOLVED</div>
+  <div class="chhead"><h2 id="h-ny">Same boy, another songbook</h2><p class="meta">Caravaggio &middot; The Lute Player, New York version &middot; private collection, long on loan to the Metropolitan Museum of Art</p></div>
+  <img class="full" src="img/newyork_intero.jpg" width="1400" height="1089" alt="Caravaggio, The Lute Player (New York version): the same boy with a lute, a violin and a songbook on a table covered with a carpet" loading="lazy" decoding="async">
+  <div class="intro tight-top"><p>The songbook faces the lute player, so for us the music is <b>upside down</b>. We turned the page by 180&deg; before reading.</p></div>
+  <p class="zoomlabel">As we see it</p>
+  <img class="frame" src="img/newyork_zona.jpg" width="1600" height="652" alt="The open songbook as we see it: staves of notes running upside down, with a decorated initial" loading="lazy" decoding="async">
+  <p class="zoomlabel">As the player sees it</p>
+  <img class="frame" src="img/newyork_girata.jpg" width="1600" height="923" alt="The same page turned by 180 degrees, so the staves and the decorated initial read the right way up" loading="lazy" decoding="async">
+  <p class="zoomlabel">First staff, note by note</p>
+  <div class="chart"><svg viewBox="0 0 360 86" width="100%" role="img" aria-label="The Lute Player (New York), staff 1: notes read from the painting against the real notes" xmlns="http://www.w3.org/2000/svg">
+<title>The Lute Player (New York), staff 1: notes read from the painting against the real notes</title><desc>15 notes read on this staff: 13 right, 1 wrong, 1 added; 2 real notes missed. Rings are the real notes, dots are the notes read from the painting.</desc>
+<line x1="0" x2="360" y1="72.5" y2="72.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="59.5" y2="59.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="46.5" y2="46.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="33.5" y2="33.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="20.5" y2="20.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="297.2" x2="297.2" y1="59.5" y2="66.0" stroke="#ff8a1f" stroke-width="2"/>
+<circle cx="23.8" cy="40.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="43.3" cy="46.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="62.8" cy="14.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="82.4" cy="14.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="101.9" cy="20.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="121.4" cy="27.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="140.9" cy="33.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="160.5" cy="27.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="180.0" cy="46.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="219.1" cy="40.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="238.6" cy="40.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="258.1" cy="46.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="277.6" cy="53.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="297.2" cy="59.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="316.7" cy="53.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="336.2" cy="72.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="23.8" cy="40.0" r="4.7" fill="#2fe07a"/>
+<circle cx="62.8" cy="14.0" r="4.7" fill="#2fe07a"/>
+<circle cx="82.4" cy="14.0" r="4.7" fill="#2fe07a"/>
+<circle cx="101.9" cy="20.5" r="4.7" fill="#2fe07a"/>
+<circle cx="121.4" cy="27.0" r="4.7" fill="#2fe07a"/>
+<circle cx="160.5" cy="27.0" r="4.7" fill="#2fe07a"/>
+<circle cx="180.0" cy="46.5" r="4.7" fill="#2fe07a"/>
+<circle cx="199.5" cy="40.0" r="6.0" fill="#ff8a1f"/>
+<circle cx="219.1" cy="40.0" r="4.7" fill="#2fe07a"/>
+<circle cx="238.6" cy="40.0" r="4.7" fill="#2fe07a"/>
+<circle cx="258.1" cy="46.5" r="4.7" fill="#2fe07a"/>
+<circle cx="277.6" cy="53.0" r="4.7" fill="#2fe07a"/>
+<circle cx="297.2" cy="66.0" r="6.0" fill="#ff8a1f"/>
+<circle cx="316.7" cy="53.0" r="4.7" fill="#2fe07a"/>
+<circle cx="336.2" cy="72.5" r="4.7" fill="#2fe07a"/>
+</svg></div>
+  <div class="legend"><span><i class="ring"></i>real note</span><span><i style="background:var(--ok)"></i>read right</span><span><i style="background:var(--off)"></i>read wrong or added</span><span><i class="ring"></i>ring alone: missed</span></div><p class="counts">Whole page: 60 read right, 10 wrong, 3 added, 7 real notes missed.</p>
+  <div class="two"><div><div class="n" style="color:var(--off)">70%</div><div class="t">First reading<br>62 of 89 notes</div></div><div><div class="n" style="color:var(--ok)">82%</div><div class="t">Second reading<br>60 of 73 notes</div></div></div><p class="agree">The two readings agree with each other on <b>67%</b> of the notes. This is the weakest agreement of the four, so treat this reading as fragile.</p>
+  <p class="piece">The music: <b>&laquo;Lasciar il velo&raquo;</b>, attributed to Francesco de Layolle (staff 1, the end), and <b>&laquo;Perché non date voi&raquo;</b>, attributed to Jacquet de Berchem (staves 2&ndash;5, the start). Bass voice. The print names no composers: the attributions are scholars&rsquo;.</p>
+  <div class="audio" role="group" aria-label="Listen"><button type="button" class="play" aria-pressed="false" aria-label="Play the notes as we read them from the painting, The Lute Player (New York)"><span class="st">Play</span><span class="lb"><span class="ic" aria-hidden="true">&#9654;</span> As painted</span><span class="bar" aria-hidden="true"></span></button><audio preload="none" src="audio/lute_newyork_painted.mp3"></audio><button type="button" class="play b2" aria-pressed="false" aria-label="Play the real notes of the same stretch of the madrigals, The Lute Player (New York)"><span class="st">Play</span><span class="lb"><span class="ic" aria-hidden="true">&#9654;</span> The real piece</span><span class="bar" aria-hidden="true"></span></button><audio preload="none" src="audio/lute_newyork_real.mp3"></audio></div>
+  <p class="fine">Two pieces share the page, so each recording has a short silence where the first ends. Bass voice, played an octave higher so that phone speakers can carry it.</p>
+  <details class="more-staves"><summary>Show the other staves</summary><p class="stafflab">Staff 2</p><div class="chart"><svg viewBox="0 0 360 80" width="100%" role="img" aria-label="The Lute Player (New York), staff 2: notes read from the painting against the real notes" xmlns="http://www.w3.org/2000/svg">
+<title>The Lute Player (New York), staff 2: notes read from the painting against the real notes</title><desc>11 notes read on this staff: 7 right, 4 wrong, 0 added; 0 real notes missed. Rings are the real notes, dots are the notes read from the painting.</desc>
+<line x1="0" x2="360" y1="66.0" y2="66.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="53.0" y2="53.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="40.0" y2="40.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="27.0" y2="27.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="14.0" y2="14.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="119.6" x2="119.6" y1="27.0" y2="33.5" stroke="#ff8a1f" stroke-width="2"/>
+<line x1="180.0" x2="180.0" y1="40.0" y2="46.5" stroke="#ff8a1f" stroke-width="2"/>
+<line x1="300.7" x2="300.7" y1="53.0" y2="46.5" stroke="#ff8a1f" stroke-width="2"/>
+<line x1="330.9" x2="330.9" y1="53.0" y2="46.5" stroke="#ff8a1f" stroke-width="2"/>
+<circle cx="29.1" cy="20.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="59.3" cy="33.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="89.5" cy="46.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="119.6" cy="27.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="149.8" cy="33.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="180.0" cy="40.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="210.2" cy="33.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="240.4" cy="33.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="270.5" cy="33.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="300.7" cy="53.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="330.9" cy="53.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="29.1" cy="20.5" r="4.7" fill="#2fe07a"/>
+<circle cx="59.3" cy="33.5" r="4.7" fill="#2fe07a"/>
+<circle cx="89.5" cy="46.5" r="4.7" fill="#2fe07a"/>
+<circle cx="119.6" cy="33.5" r="6.0" fill="#ff8a1f"/>
+<circle cx="149.8" cy="33.5" r="4.7" fill="#2fe07a"/>
+<circle cx="180.0" cy="46.5" r="6.0" fill="#ff8a1f"/>
+<circle cx="210.2" cy="33.5" r="4.7" fill="#2fe07a"/>
+<circle cx="240.4" cy="33.5" r="4.7" fill="#2fe07a"/>
+<circle cx="270.5" cy="33.5" r="4.7" fill="#2fe07a"/>
+<circle cx="300.7" cy="46.5" r="6.0" fill="#ff8a1f"/>
+<circle cx="330.9" cy="46.5" r="6.0" fill="#ff8a1f"/>
+</svg></div><p class="stafflab">Staff 3</p><div class="chart"><svg viewBox="0 0 360 86" width="100%" role="img" aria-label="The Lute Player (New York), staff 3: notes read from the painting against the real notes" xmlns="http://www.w3.org/2000/svg">
+<title>The Lute Player (New York), staff 3: notes read from the painting against the real notes</title><desc>16 notes read on this staff: 14 right, 2 wrong, 0 added; 1 real notes missed. Rings are the real notes, dots are the notes read from the painting.</desc>
+<line x1="0" x2="360" y1="72.5" y2="72.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="59.5" y2="59.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="46.5" y2="46.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="33.5" y2="33.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="20.5" y2="20.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="23.8" x2="23.8" y1="59.5" y2="53.0" stroke="#ff8a1f" stroke-width="2"/>
+<line x1="101.9" x2="101.9" y1="59.5" y2="53.0" stroke="#ff8a1f" stroke-width="2"/>
+<circle cx="23.8" cy="59.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="43.3" cy="33.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="62.8" cy="27.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="82.4" cy="46.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="101.9" cy="59.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="121.4" cy="40.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="140.9" cy="46.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="160.5" cy="72.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="180.0" cy="27.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="199.5" cy="27.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="219.1" cy="53.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="238.6" cy="27.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="258.1" cy="33.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="277.6" cy="14.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="297.2" cy="20.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="316.7" cy="27.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="336.2" cy="33.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="23.8" cy="53.0" r="6.0" fill="#ff8a1f"/>
+<circle cx="43.3" cy="33.5" r="4.7" fill="#2fe07a"/>
+<circle cx="62.8" cy="27.0" r="4.7" fill="#2fe07a"/>
+<circle cx="101.9" cy="53.0" r="6.0" fill="#ff8a1f"/>
+<circle cx="121.4" cy="40.0" r="4.7" fill="#2fe07a"/>
+<circle cx="140.9" cy="46.5" r="4.7" fill="#2fe07a"/>
+<circle cx="160.5" cy="72.5" r="4.7" fill="#2fe07a"/>
+<circle cx="180.0" cy="27.0" r="4.7" fill="#2fe07a"/>
+<circle cx="199.5" cy="27.0" r="4.7" fill="#2fe07a"/>
+<circle cx="219.1" cy="53.0" r="4.7" fill="#2fe07a"/>
+<circle cx="238.6" cy="27.0" r="4.7" fill="#2fe07a"/>
+<circle cx="258.1" cy="33.5" r="4.7" fill="#2fe07a"/>
+<circle cx="277.6" cy="14.0" r="4.7" fill="#2fe07a"/>
+<circle cx="297.2" cy="20.5" r="4.7" fill="#2fe07a"/>
+<circle cx="316.7" cy="27.0" r="4.7" fill="#2fe07a"/>
+<circle cx="336.2" cy="33.5" r="4.7" fill="#2fe07a"/>
+</svg></div><p class="stafflab">Staff 4</p><div class="chart"><svg viewBox="0 0 360 86" width="100%" role="img" aria-label="The Lute Player (New York), staff 4: notes read from the painting against the real notes" xmlns="http://www.w3.org/2000/svg">
+<title>The Lute Player (New York), staff 4: notes read from the painting against the real notes</title><desc>20 notes read on this staff: 16 right, 2 wrong, 2 added; 3 real notes missed. Rings are the real notes, dots are the notes read from the painting.</desc>
+<line x1="0" x2="360" y1="72.5" y2="72.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="59.5" y2="59.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="46.5" y2="46.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="33.5" y2="33.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="20.5" y2="20.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="21.2" x2="21.2" y1="40.0" y2="53.0" stroke="#ff8a1f" stroke-width="2"/>
+<line x1="165.6" x2="165.6" y1="33.5" y2="40.0" stroke="#ff8a1f" stroke-width="2"/>
+<circle cx="21.2" cy="40.0" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="35.7" cy="33.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="50.1" cy="59.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="64.5" cy="59.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="79.0" cy="59.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="107.8" cy="40.0" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="122.3" cy="40.0" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="136.7" cy="33.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="151.1" cy="59.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="165.6" cy="33.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="180.0" cy="40.0" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="194.4" cy="46.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="208.9" cy="59.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="223.3" cy="33.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="237.7" cy="59.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="252.2" cy="59.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="266.6" cy="59.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="281.0" cy="33.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="295.5" cy="33.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="324.3" cy="20.5" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="338.8" cy="27.0" r="6.8" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="21.2" cy="53.0" r="5.2" fill="#ff8a1f"/>
+<circle cx="35.7" cy="33.5" r="4.1" fill="#2fe07a"/>
+<circle cx="50.1" cy="59.5" r="4.1" fill="#2fe07a"/>
+<circle cx="64.5" cy="59.5" r="4.1" fill="#2fe07a"/>
+<circle cx="79.0" cy="59.5" r="4.1" fill="#2fe07a"/>
+<circle cx="93.4" cy="40.0" r="5.2" fill="#ff8a1f"/>
+<circle cx="107.8" cy="40.0" r="4.1" fill="#2fe07a"/>
+<circle cx="122.3" cy="40.0" r="4.1" fill="#2fe07a"/>
+<circle cx="136.7" cy="33.5" r="4.1" fill="#2fe07a"/>
+<circle cx="151.1" cy="59.5" r="4.1" fill="#2fe07a"/>
+<circle cx="165.6" cy="40.0" r="5.2" fill="#ff8a1f"/>
+<circle cx="180.0" cy="40.0" r="4.1" fill="#2fe07a"/>
+<circle cx="194.4" cy="46.5" r="4.1" fill="#2fe07a"/>
+<circle cx="252.2" cy="59.5" r="4.1" fill="#2fe07a"/>
+<circle cx="266.6" cy="59.5" r="4.1" fill="#2fe07a"/>
+<circle cx="281.0" cy="33.5" r="4.1" fill="#2fe07a"/>
+<circle cx="295.5" cy="33.5" r="4.1" fill="#2fe07a"/>
+<circle cx="309.9" cy="14.0" r="5.2" fill="#ff8a1f"/>
+<circle cx="324.3" cy="20.5" r="4.1" fill="#2fe07a"/>
+<circle cx="338.8" cy="27.0" r="4.1" fill="#2fe07a"/>
+</svg></div><p class="stafflab">Staff 5</p><div class="chart"><svg viewBox="0 0 360 80" width="100%" role="img" aria-label="The Lute Player (New York), staff 5: notes read from the painting against the real notes" xmlns="http://www.w3.org/2000/svg">
+<title>The Lute Player (New York), staff 5: notes read from the painting against the real notes</title><desc>11 notes read on this staff: 10 right, 1 wrong, 0 added; 1 real notes missed. Rings are the real notes, dots are the notes read from the painting.</desc>
+<line x1="0" x2="360" y1="66.0" y2="66.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="53.0" y2="53.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="40.0" y2="40.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="27.0" y2="27.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="14.0" y2="14.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="221.5" x2="221.5" y1="53.0" y2="59.5" stroke="#ff8a1f" stroke-width="2"/>
+<circle cx="27.8" cy="27.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="55.5" cy="33.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="83.2" cy="40.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="110.8" cy="66.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="138.5" cy="40.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="166.2" cy="40.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="193.8" cy="40.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="221.5" cy="53.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="249.2" cy="46.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="276.8" cy="40.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="304.5" cy="53.0" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="332.2" cy="33.5" r="7.6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+<circle cx="27.8" cy="27.0" r="4.7" fill="#2fe07a"/>
+<circle cx="55.5" cy="33.5" r="4.7" fill="#2fe07a"/>
+<circle cx="83.2" cy="40.0" r="4.7" fill="#2fe07a"/>
+<circle cx="138.5" cy="40.0" r="4.7" fill="#2fe07a"/>
+<circle cx="166.2" cy="40.0" r="4.7" fill="#2fe07a"/>
+<circle cx="193.8" cy="40.0" r="4.7" fill="#2fe07a"/>
+<circle cx="221.5" cy="59.5" r="6.0" fill="#ff8a1f"/>
+<circle cx="249.2" cy="46.5" r="4.7" fill="#2fe07a"/>
+<circle cx="276.8" cy="40.0" r="4.7" fill="#2fe07a"/>
+<circle cx="304.5" cy="53.0" r="4.7" fill="#2fe07a"/>
+<circle cx="332.2" cy="33.5" r="4.7" fill="#2fe07a"/>
+</svg></div></details>
+</section>
+<section class="chapter gold" id="gentile" aria-labelledby="h-gen">
+  <div class="chnum">05 / 07 &mdash; OPEN CASE</div>
+  <div class="chhead"><h2 id="h-gen">The tune <em>nobody can name</em></h2><p class="meta">Gentile da Fabriano &middot; Coronation of the Virgin &middot; c. 1420 &middot; J. Paul Getty Museum, Los Angeles</p></div>
+  <img class="full" src="img/gentile_intero.jpg" width="969" height="1400" alt="Gentile da Fabriano, Coronation of the Virgin: Christ crowns Mary on a gold ground, surrounded by angels, two of whom hold long scrolls" loading="lazy" decoding="async">
+  <p class="zoomlabel">Zoom on the two scrolls</p>
+  <div class="pair">
+    <figure style="flex:45.0 1 0"><img src="img/gentile_dx.jpg" width="900" height="2000" alt="The right-hand angel&rsquo;s scroll: square notation on four-line staves, with the words Dignus est agnus" loading="lazy" decoding="async"></figure>
+    <figure style="flex:48.5 1 0"><img src="img/gentile_sx.jpg" width="800" height="1650" alt="The left-hand angel&rsquo;s scroll: square notation with words beginning A-me-te" loading="lazy" decoding="async"></figure>
+  </div>
+  <div class="intro tight-top"><p>Two angels hold scrolls with real square notation and words from the Book of Revelation: &laquo;Dignus est agnus&hellip;&raquo;. A scholar had already recognised the words; the melody, as far as we could find, was never identified.</p></div>
+  <h3 class="zoomlabel">Right scroll</h3>
+  <div class="chart"><svg viewBox="0 0 360 112" width="100%" role="img" aria-label="Gentile da Fabriano, right scroll, staff 1: notes read from the painting" xmlns="http://www.w3.org/2000/svg">
+<title>Gentile da Fabriano, right scroll, staff 1: notes read from the painting</title><desc>17 notes read on this staff: 15 confirmed by both readings, 2 uncertain.</desc>
+<line x1="0" x2="360" y1="66.0" y2="66.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="53.0" y2="53.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="40.0" y2="40.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="27.0" y2="27.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="14.0" y2="14.0" stroke="#6a6a6a" stroke-width="1"/>
+<polyline points="23.8,40.0 43.3,40.0 62.8,46.5 82.4,27.0 101.9,33.5 121.4,46.5 140.9,59.5 160.5,46.5 180.0,53.0 199.5,59.5 219.1,66.0 238.6,40.0 258.1,40.0 277.6,40.0 297.2,27.0 316.7,33.5 336.2,40.0" fill="none" stroke="#555555" stroke-width="1.2"/>
+<circle cx="23.8" cy="40.0" r="6.0" fill="#2fe07a"/>
+<circle cx="43.3" cy="40.0" r="6.0" fill="#2fe07a"/>
+<circle cx="62.8" cy="46.5" r="6.0" fill="#2fe07a"/>
+<circle cx="82.4" cy="27.0" r="6.0" fill="#2fe07a"/>
+<circle cx="101.9" cy="33.5" r="6.0" fill="#2fe07a"/>
+<circle cx="121.4" cy="46.5" r="6.0" fill="#2fe07a"/>
+<circle cx="140.9" cy="59.5" r="6.0" fill="#2fe07a"/>
+<circle cx="160.5" cy="46.5" r="6.0" fill="#2fe07a"/>
+<circle cx="180.0" cy="53.0" r="6.0" fill="#2fe07a"/>
+<circle cx="199.5" cy="59.5" r="6.0" fill="#2fe07a"/>
+<circle cx="219.1" cy="66.0" r="6.0" fill="#ff8a1f"/>
+<circle cx="238.6" cy="40.0" r="6.0" fill="#2fe07a"/>
+<circle cx="258.1" cy="40.0" r="6.0" fill="#2fe07a"/>
+<circle cx="277.6" cy="40.0" r="6.0" fill="#2fe07a"/>
+<circle cx="297.2" cy="27.0" r="6.0" fill="#2fe07a"/>
+<circle cx="316.7" cy="33.5" r="6.0" fill="#ff8a1f"/>
+<circle cx="336.2" cy="40.0" r="6.0" fill="#2fe07a"/>
+<text x="23.8" y="94" font-size="12" text-anchor="middle" fill="#b8b8b8" font-family="inherit">Di-</text>
+<text x="43.3" y="108" font-size="12" text-anchor="middle" fill="#b8b8b8" font-family="inherit">-gnus</text>
+<text x="62.8" y="94" font-size="12" text-anchor="middle" fill="#b8b8b8" font-family="inherit">est</text>
+<text x="82.4" y="108" font-size="12" text-anchor="middle" fill="#b8b8b8" font-family="inherit">a-</text>
+<text x="101.9" y="94" font-size="12" text-anchor="middle" fill="#b8b8b8" font-family="inherit">-gnus</text>
+<text x="121.4" y="108" font-size="12" text-anchor="middle" fill="#b8b8b8" font-family="inherit">qui</text>
+<text x="160.5" y="94" font-size="12" text-anchor="middle" fill="#b8b8b8" font-family="inherit">o-</text>
+</svg></div>
+  <h3 class="zoomlabel">Left scroll</h3>
+  <div class="chart"><svg viewBox="0 0 360 112" width="100%" role="img" aria-label="Gentile da Fabriano, left scroll, staff 2: notes read from the painting" xmlns="http://www.w3.org/2000/svg">
+<title>Gentile da Fabriano, left scroll, staff 2: notes read from the painting</title><desc>15 notes read on this staff: 12 confirmed by both readings, 3 uncertain.</desc>
+<line x1="0" x2="360" y1="66.0" y2="66.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="53.0" y2="53.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="40.0" y2="40.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="27.0" y2="27.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="14.0" y2="14.0" stroke="#6a6a6a" stroke-width="1"/>
+<polyline points="25.1,66.0 47.2,53.0 69.3,46.5 91.5,33.5 113.6,27.0 135.7,53.0 157.9,46.5 180.0,53.0 202.1,33.5 224.3,40.0 246.4,46.5 268.5,40.0 290.7,27.0 312.8,20.5 334.9,27.0" fill="none" stroke="#555555" stroke-width="1.2"/>
+<circle cx="25.1" cy="66.0" r="6.0" fill="#2fe07a"/>
+<circle cx="47.2" cy="53.0" r="6.0" fill="#2fe07a"/>
+<circle cx="69.3" cy="46.5" r="6.0" fill="#2fe07a"/>
+<circle cx="91.5" cy="33.5" r="6.0" fill="#2fe07a"/>
+<circle cx="113.6" cy="27.0" r="6.0" fill="#2fe07a"/>
+<circle cx="135.7" cy="53.0" r="6.0" fill="#ff8a1f"/>
+<circle cx="157.9" cy="46.5" r="6.0" fill="#2fe07a"/>
+<circle cx="180.0" cy="53.0" r="6.0" fill="#ff8a1f"/>
+<circle cx="202.1" cy="33.5" r="6.0" fill="#2fe07a"/>
+<circle cx="224.3" cy="40.0" r="6.0" fill="#2fe07a"/>
+<circle cx="246.4" cy="46.5" r="6.0" fill="#2fe07a"/>
+<circle cx="268.5" cy="40.0" r="6.0" fill="#2fe07a"/>
+<circle cx="290.7" cy="27.0" r="6.0" fill="#2fe07a"/>
+<circle cx="312.8" cy="20.5" r="6.0" fill="#2fe07a"/>
+<circle cx="334.9" cy="27.0" r="6.0" fill="#ff8a1f"/>
+<text x="25.1" y="94" font-size="12" text-anchor="middle" fill="#b8b8b8" font-family="inherit">A-</text>
+<text x="47.2" y="108" font-size="12" text-anchor="middle" fill="#b8b8b8" font-family="inherit">-me</text>
+<text x="69.3" y="94" font-size="12" text-anchor="middle" fill="#b8b8b8" font-family="inherit">te</text>
+<text x="202.1" y="94" font-size="12" text-anchor="middle" fill="#b8b8b8" font-family="inherit">mi</text>
+<text x="246.4" y="94" font-size="12" text-anchor="middle" fill="#b8b8b8" font-family="inherit">num</text>
+<text x="290.7" y="94" font-size="12" text-anchor="middle" fill="#b8b8b8" font-family="inherit">et</text>
+<text x="312.8" y="108" font-size="12" text-anchor="middle" fill="#b8b8b8" font-family="inherit">da</text>
+<text x="334.9" y="94" font-size="12" text-anchor="middle" fill="#b8b8b8" font-family="inherit">te</text>
+</svg></div>
+  <div class="legend"><span><i style="background:var(--ok)"></i>both readings agree</span><span><i style="background:var(--off)"></i>uncertain</span></div>
+  <div class="facts">
+    <div><b>27/32</b><span>notes confirmed by both readings. Pitches only: the rhythm cannot be read.</span></div>
+    <div><b>89,686</b><span>chant melodies compared, from four public archives. No match.</span></div>
+    <div><b>11</b><span>notes in a row on one scroll equal a passage of the Easter chant &laquo;Victimae paschali&raquo;, then they part. By our control that happens by chance about once in four.</span></div>
+  </div>
+  <p class="fine">The words were found in the chant books: &laquo;Dignus est agnus qui occisus est&raquo; and, most probably, &laquo;Timete Dominum et date&hellip;&raquo;. The melodies those books give do not match. Only 6.6% of catalogued chants have their melody transcribed, and Franciscan books are not searchable. A chant scholar should look at this, and at the clef.</p>
+  <div class="audio" role="group" aria-label="Listen"><button type="button" class="play" aria-pressed="false" aria-label="Play the right scroll as we read it, pitches only"><span class="st">Play</span><span class="lb"><span class="ic" aria-hidden="true">&#9654;</span> As painted: right scroll</span><span class="bar" aria-hidden="true"></span></button><audio preload="none" src="audio/gentile_right.mp3"></audio><button type="button" class="play b2" aria-pressed="false" aria-label="Play the left scroll as we read it, pitches only"><span class="st">Play</span><span class="lb"><span class="ic" aria-hidden="true">&#9654;</span> As painted: left scroll</span><span class="bar" aria-hidden="true"></span></button><audio preload="none" src="audio/gentile_left.mp3"></audio></div>
+  <p class="nobtn"><b>The real piece:</b> not found.</p>
+</section>
+<section class="chapter gold" id="pontormo" aria-labelledby="h-pon">
+  <div class="chnum">06 / 07 &mdash; OPEN CASE &middot; FRAGILE</div>
+  <div class="chhead"><h2 id="h-pon">A sheet held <em>in the hand</em></h2><p class="meta">Jacopo Pontormo &middot; Portrait of a Musician &middot; c. 1518 &middot; Uffizi, Florence</p></div>
+  <img class="full" src="img/pontormo_intero.jpg" width="1048" height="1400" alt="Pontormo, Portrait of a Musician: a young man in dark clothes holds a sheet of music toward the viewer" loading="lazy" decoding="async">
+  <p class="zoomlabel">Zoom on the sheet</p>
+  <img class="frame narrow" src="img/pontormo_foglio.jpg" width="450" height="975" alt="The sheet of music held in the young man&rsquo;s hand: staves running vertically with black notes" loading="lazy" decoding="async">
+  <p class="zoomlabel">The staves, laid flat</p>
+  <p class="stafflab">Staff 1</p><div class="chart"><svg viewBox="0 0 360 80" width="100%" role="img" aria-label="Pontormo, Portrait of a Musician, staff 1: notes read from the painting" xmlns="http://www.w3.org/2000/svg">
+<title>Pontormo, Portrait of a Musician, staff 1: notes read from the painting</title><desc>21 notes read on this staff: 20 confirmed by both readings, 1 uncertain.</desc>
+<line x1="0" x2="360" y1="66.0" y2="66.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="53.0" y2="53.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="40.0" y2="40.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="27.0" y2="27.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="14.0" y2="14.0" stroke="#6a6a6a" stroke-width="1"/>
+<circle cx="21.9" cy="20.5" r="5.7" fill="#2fe07a"/>
+<circle cx="37.7" cy="20.5" r="5.7" fill="#2fe07a"/>
+<circle cx="53.5" cy="20.5" r="5.7" fill="#2fe07a"/>
+<circle cx="69.3" cy="33.5" r="5.7" fill="#2fe07a"/>
+<circle cx="85.1" cy="27.0" r="5.7" fill="#2fe07a"/>
+<circle cx="101.0" cy="20.5" r="5.7" fill="#2fe07a"/>
+<circle cx="116.8" cy="46.5" r="5.7" fill="#2fe07a"/>
+<circle cx="132.6" cy="40.0" r="5.7" fill="#2fe07a"/>
+<circle cx="148.4" cy="33.5" r="5.7" fill="#2fe07a"/>
+<circle cx="164.2" cy="27.0" r="5.7" fill="#2fe07a"/>
+<circle cx="180.0" cy="20.5" r="5.7" fill="#2fe07a"/>
+<circle cx="195.8" cy="46.5" r="5.7" fill="#2fe07a"/>
+<circle cx="211.6" cy="27.0" r="5.7" fill="#2fe07a"/>
+<circle cx="227.4" cy="33.5" r="5.7" fill="#2fe07a"/>
+<circle cx="243.2" cy="14.0" r="5.7" fill="#2fe07a"/>
+<circle cx="259.0" cy="20.5" r="5.7" fill="#2fe07a"/>
+<circle cx="274.9" cy="46.5" r="5.7" fill="#2fe07a"/>
+<circle cx="290.7" cy="33.5" r="5.7" fill="#2fe07a"/>
+<circle cx="306.5" cy="40.0" r="5.7" fill="#2fe07a"/>
+<circle cx="322.3" cy="53.0" r="5.7" fill="#ff8a1f"/>
+<circle cx="338.1" cy="33.5" r="5.7" fill="#2fe07a"/>
+</svg></div><p class="stafflab">Staff 2</p><div class="chart"><svg viewBox="0 0 360 80" width="100%" role="img" aria-label="Pontormo, Portrait of a Musician, staff 2: notes read from the painting" xmlns="http://www.w3.org/2000/svg">
+<title>Pontormo, Portrait of a Musician, staff 2: notes read from the painting</title><desc>8 notes read on this staff: 7 confirmed by both readings, 1 uncertain.</desc>
+<line x1="0" x2="360" y1="66.0" y2="66.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="53.0" y2="53.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="40.0" y2="40.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="27.0" y2="27.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="14.0" y2="14.0" stroke="#6a6a6a" stroke-width="1"/>
+<circle cx="34.8" cy="46.5" r="6.0" fill="#2fe07a"/>
+<circle cx="76.2" cy="46.5" r="6.0" fill="#2fe07a"/>
+<circle cx="117.8" cy="40.0" r="6.0" fill="#2fe07a"/>
+<circle cx="159.2" cy="53.0" r="6.0" fill="#ff8a1f"/>
+<circle cx="200.8" cy="46.5" r="6.0" fill="#2fe07a"/>
+<circle cx="242.2" cy="53.0" r="6.0" fill="#2fe07a"/>
+<circle cx="283.8" cy="46.5" r="6.0" fill="#2fe07a"/>
+<circle cx="325.2" cy="40.0" r="6.0" fill="#2fe07a"/>
+</svg></div><p class="stafflab">Staff 3</p><div class="chart"><svg viewBox="0 0 360 80" width="100%" role="img" aria-label="Pontormo, Portrait of a Musician, staff 3: notes read from the painting" xmlns="http://www.w3.org/2000/svg">
+<title>Pontormo, Portrait of a Musician, staff 3: notes read from the painting</title><desc>5 notes read on this staff: 5 confirmed by both readings, 0 uncertain.</desc>
+<line x1="0" x2="360" y1="66.0" y2="66.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="53.0" y2="53.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="40.0" y2="40.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="27.0" y2="27.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="14.0" y2="14.0" stroke="#6a6a6a" stroke-width="1"/>
+<circle cx="47.2" cy="40.0" r="6.0" fill="#2fe07a"/>
+<circle cx="113.6" cy="53.0" r="6.0" fill="#2fe07a"/>
+<circle cx="180.0" cy="59.5" r="6.0" fill="#2fe07a"/>
+<circle cx="246.4" cy="66.0" r="6.0" fill="#2fe07a"/>
+<circle cx="312.8" cy="53.0" r="6.0" fill="#2fe07a"/>
+</svg></div>
+  <div class="legend"><span><i style="background:var(--ok)"></i>both readings agree</span><span><i style="background:var(--off)"></i>uncertain</span></div>
+  <div class="facts">
+    <div><b>32/34</b><span>notes confirmed by both readings, but the image is small and the clef uncertain: any note may be one step off.</span></div>
+  </div>
+  <p class="fine">The closest match we found is a partial likeness with a song by Josquin. That is not enough to name the piece.</p>
+  <div class="audio" role="group" aria-label="Listen"><button type="button" class="play" aria-pressed="false" aria-label="Play the sheet as we read it, with a C clef"><span class="st">Play</span><span class="lb"><span class="ic" aria-hidden="true">&#9654;</span> As painted: C clef</span><span class="bar" aria-hidden="true"></span></button><audio preload="none" src="audio/pontormo.mp3"></audio><button type="button" class="play b2" aria-pressed="false" aria-label="Play the sheet as we read it, with an F clef, a fifth lower"><span class="st">Play</span><span class="lb"><span class="ic" aria-hidden="true">&#9654;</span> As painted: F clef</span><span class="bar" aria-hidden="true"></span></button><audio preload="none" src="audio/pontormo_fclef.mp3"></audio></div>
+  <p class="nobtn"><b>The real piece:</b> not found. The clef is the doubt, so we give both versions.</p>
+</section>
+<section class="chapter gold" id="peschier" aria-labelledby="h-pes">
+  <div class="chnum">07 / 07 &mdash; OPEN CASE &middot; FRAGILE</div>
+  <div class="chhead"><h2 id="h-pes">A madrigal on <em>crumpled paper</em></h2><p class="meta">Peschier &middot; Vanitas &middot; 1660 &middot; Rijksmuseum, Amsterdam</p></div>
+  <p class="zoomlabel">Zoom on the sheet</p>
+  <img class="frame narrow" src="img/peschier_zona.jpg" width="1165" height="1800" alt="A crumpled sheet of music in a Dutch still life, with a decorated initial and staves of black notes and words" loading="lazy" decoding="async">
+  <img class="tight" src="img/peschier_canto.jpg" width="1200" height="900" alt="Another crop of the music in the same painting, with creased paper and staves of notes" loading="lazy" decoding="async">
+  <div class="intro tight-top"><p>The words under the notes read &laquo;Sì mi dicesti, ed io&hellip;&raquo;, an Italian madrigal. Scholars link this picture to a madrigal by Philippe de Monte: <b>probable, not checked by us</b>. We could not obtain the 1601 print to compare.</p></div>
+  <p class="zoomlabel">First staff</p>
+  <div class="chart"><svg viewBox="0 0 360 80" width="100%" role="img" aria-label="Peschier, Vanitas, staff 1: notes read from the painting" xmlns="http://www.w3.org/2000/svg">
+<title>Peschier, Vanitas, staff 1: notes read from the painting</title><desc>15 notes read on this staff: 10 confirmed by both readings, 5 uncertain.</desc>
+<line x1="0" x2="360" y1="66.0" y2="66.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="53.0" y2="53.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="40.0" y2="40.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="27.0" y2="27.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="14.0" y2="14.0" stroke="#6a6a6a" stroke-width="1"/>
+<circle cx="25.1" cy="14.0" r="6.0" fill="#2fe07a"/>
+<circle cx="47.2" cy="27.0" r="6.0" fill="#2fe07a"/>
+<circle cx="69.3" cy="27.0" r="6.0" fill="#2fe07a"/>
+<circle cx="91.5" cy="14.0" r="6.0" fill="#2fe07a"/>
+<circle cx="113.6" cy="27.0" r="6.0" fill="#ff8a1f"/>
+<circle cx="135.7" cy="40.0" r="6.0" fill="#2fe07a"/>
+<circle cx="157.9" cy="53.0" r="6.0" fill="#2fe07a"/>
+<circle cx="180.0" cy="33.5" r="6.0" fill="#ff8a1f"/>
+<circle cx="202.1" cy="14.0" r="6.0" fill="#2fe07a"/>
+<circle cx="224.3" cy="27.0" r="6.0" fill="#2fe07a"/>
+<circle cx="246.4" cy="20.5" r="6.0" fill="#2fe07a"/>
+<circle cx="268.5" cy="14.0" r="6.0" fill="#2fe07a"/>
+<circle cx="290.7" cy="33.5" r="6.0" fill="#ff8a1f"/>
+<circle cx="312.8" cy="53.0" r="6.0" fill="#ff8a1f"/>
+<circle cx="334.9" cy="33.5" r="6.0" fill="#ff8a1f"/>
+</svg></div>
+  <div class="legend"><span><i style="background:var(--ok)"></i>both readings agree</span><span><i style="background:var(--off)"></i>uncertain</span></div>
+  <div class="two"><div><div class="n" style="color:var(--off)">58%</div><div class="t">of the notes agree between the two readings</div></div><div><div class="n" style="color:var(--off)">83%</div><div class="t">agree to within one step</div></div></div>
+  <p class="fine">Below the 67% that already counted as fragile for the New York lute player. The creased paper makes notes slide by a step.</p>
+  <details class="more-staves"><summary>Show the other staves</summary><p class="stafflab">Staff 2</p><div class="chart"><svg viewBox="0 0 360 86" width="100%" role="img" aria-label="Peschier, Vanitas, staff 2: notes read from the painting" xmlns="http://www.w3.org/2000/svg">
+<title>Peschier, Vanitas, staff 2: notes read from the painting</title><desc>13 notes read on this staff: 5 confirmed by both readings, 8 uncertain.</desc>
+<line x1="0" x2="360" y1="72.5" y2="72.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="59.5" y2="59.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="46.5" y2="46.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="33.5" y2="33.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="20.5" y2="20.5" stroke="#6a6a6a" stroke-width="1"/>
+<circle cx="26.8" cy="27.0" r="6.0" fill="#ff8a1f"/>
+<circle cx="52.3" cy="40.0" r="6.0" fill="#ff8a1f"/>
+<circle cx="77.8" cy="59.5" r="6.0" fill="#2fe07a"/>
+<circle cx="103.4" cy="59.5" r="6.0" fill="#2fe07a"/>
+<circle cx="128.9" cy="46.5" r="6.0" fill="#2fe07a"/>
+<circle cx="154.5" cy="46.5" r="6.0" fill="#2fe07a"/>
+<circle cx="180.0" cy="27.0" r="6.0" fill="#ff8a1f"/>
+<circle cx="205.5" cy="14.0" r="6.0" fill="#ff8a1f"/>
+<circle cx="231.1" cy="14.0" r="6.0" fill="#ff8a1f"/>
+<circle cx="256.6" cy="20.5" r="6.0" fill="#ff8a1f"/>
+<circle cx="282.2" cy="33.5" r="6.0" fill="#ff8a1f"/>
+<circle cx="307.7" cy="40.0" r="6.0" fill="#2fe07a"/>
+<circle cx="333.2" cy="46.5" r="6.0" fill="#ff8a1f"/>
+</svg></div><p class="stafflab">Staff 3</p><div class="chart"><svg viewBox="0 0 360 80" width="100%" role="img" aria-label="Peschier, Vanitas, staff 3: notes read from the painting" xmlns="http://www.w3.org/2000/svg">
+<title>Peschier, Vanitas, staff 3: notes read from the painting</title><desc>15 notes read on this staff: 6 confirmed by both readings, 9 uncertain.</desc>
+<line x1="0" x2="360" y1="66.0" y2="66.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="53.0" y2="53.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="40.0" y2="40.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="27.0" y2="27.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="14.0" y2="14.0" stroke="#6a6a6a" stroke-width="1"/>
+<circle cx="25.1" cy="27.0" r="6.0" fill="#2fe07a"/>
+<circle cx="47.2" cy="27.0" r="6.0" fill="#2fe07a"/>
+<circle cx="69.3" cy="14.0" r="6.0" fill="#ff8a1f"/>
+<circle cx="91.5" cy="40.0" r="6.0" fill="#ff8a1f"/>
+<circle cx="113.6" cy="53.0" r="6.0" fill="#2fe07a"/>
+<circle cx="135.7" cy="53.0" r="6.0" fill="#ff8a1f"/>
+<circle cx="157.9" cy="53.0" r="6.0" fill="#ff8a1f"/>
+<circle cx="180.0" cy="53.0" r="6.0" fill="#ff8a1f"/>
+<circle cx="202.1" cy="53.0" r="6.0" fill="#ff8a1f"/>
+<circle cx="224.3" cy="40.0" r="6.0" fill="#2fe07a"/>
+<circle cx="246.4" cy="40.0" r="6.0" fill="#2fe07a"/>
+<circle cx="268.5" cy="46.5" r="6.0" fill="#ff8a1f"/>
+<circle cx="290.7" cy="59.5" r="6.0" fill="#ff8a1f"/>
+<circle cx="312.8" cy="53.0" r="6.0" fill="#2fe07a"/>
+<circle cx="334.9" cy="66.0" r="6.0" fill="#ff8a1f"/>
+</svg></div><p class="stafflab">Staff 4</p><div class="chart"><svg viewBox="0 0 360 80" width="100%" role="img" aria-label="Peschier, Vanitas, staff 4: notes read from the painting" xmlns="http://www.w3.org/2000/svg">
+<title>Peschier, Vanitas, staff 4: notes read from the painting</title><desc>21 notes read on this staff: 9 confirmed by both readings, 12 uncertain.</desc>
+<line x1="0" x2="360" y1="66.0" y2="66.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="53.0" y2="53.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="40.0" y2="40.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="27.0" y2="27.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="14.0" y2="14.0" stroke="#6a6a6a" stroke-width="1"/>
+<circle cx="21.9" cy="53.0" r="5.7" fill="#2fe07a"/>
+<circle cx="37.7" cy="66.0" r="5.7" fill="#2fe07a"/>
+<circle cx="53.5" cy="59.5" r="5.7" fill="#2fe07a"/>
+<circle cx="69.3" cy="46.5" r="5.7" fill="#ff8a1f"/>
+<circle cx="85.1" cy="46.5" r="5.7" fill="#2fe07a"/>
+<circle cx="101.0" cy="40.0" r="5.7" fill="#2fe07a"/>
+<circle cx="116.8" cy="14.0" r="5.7" fill="#ff8a1f"/>
+<circle cx="132.6" cy="27.0" r="5.7" fill="#ff8a1f"/>
+<circle cx="148.4" cy="14.0" r="5.7" fill="#2fe07a"/>
+<circle cx="164.2" cy="27.0" r="5.7" fill="#ff8a1f"/>
+<circle cx="180.0" cy="20.5" r="5.7" fill="#ff8a1f"/>
+<circle cx="195.8" cy="46.5" r="5.7" fill="#ff8a1f"/>
+<circle cx="211.6" cy="59.5" r="5.7" fill="#ff8a1f"/>
+<circle cx="227.4" cy="27.0" r="5.7" fill="#2fe07a"/>
+<circle cx="243.2" cy="20.5" r="5.7" fill="#2fe07a"/>
+<circle cx="259.0" cy="27.0" r="5.7" fill="#ff8a1f"/>
+<circle cx="274.9" cy="20.5" r="5.7" fill="#ff8a1f"/>
+<circle cx="290.7" cy="46.5" r="5.7" fill="#2fe07a"/>
+<circle cx="306.5" cy="59.5" r="5.7" fill="#ff8a1f"/>
+<circle cx="322.3" cy="46.5" r="5.7" fill="#ff8a1f"/>
+<circle cx="338.1" cy="59.5" r="5.7" fill="#ff8a1f"/>
+</svg></div><p class="stafflab">Staff 5</p><div class="chart"><svg viewBox="0 0 360 86" width="100%" role="img" aria-label="Peschier, Vanitas, staff 5: notes read from the painting" xmlns="http://www.w3.org/2000/svg">
+<title>Peschier, Vanitas, staff 5: notes read from the painting</title><desc>3 notes read on this staff: 1 confirmed by both readings, 2 uncertain.</desc>
+<line x1="0" x2="360" y1="72.5" y2="72.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="59.5" y2="59.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="46.5" y2="46.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="33.5" y2="33.5" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="20.5" y2="20.5" stroke="#6a6a6a" stroke-width="1"/>
+<circle cx="69.3" cy="14.0" r="6.0" fill="#ff8a1f"/>
+<circle cx="180.0" cy="33.5" r="6.0" fill="#2fe07a"/>
+<circle cx="290.7" cy="46.5" r="6.0" fill="#ff8a1f"/>
+</svg></div><p class="stafflab">Staff 6</p><div class="chart"><svg viewBox="0 0 360 80" width="100%" role="img" aria-label="Peschier, Vanitas, staff 6: notes read from the painting" xmlns="http://www.w3.org/2000/svg">
+<title>Peschier, Vanitas, staff 6: notes read from the painting</title><desc>4 notes read on this staff: 4 confirmed by both readings, 0 uncertain.</desc>
+<line x1="0" x2="360" y1="66.0" y2="66.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="53.0" y2="53.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="40.0" y2="40.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="27.0" y2="27.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="14.0" y2="14.0" stroke="#6a6a6a" stroke-width="1"/>
+<circle cx="55.5" cy="40.0" r="6.0" fill="#2fe07a"/>
+<circle cx="138.5" cy="33.5" r="6.0" fill="#2fe07a"/>
+<circle cx="221.5" cy="20.5" r="6.0" fill="#2fe07a"/>
+<circle cx="304.5" cy="20.5" r="6.0" fill="#2fe07a"/>
+</svg></div><p class="stafflab">Staff 7</p><div class="chart"><svg viewBox="0 0 360 80" width="100%" role="img" aria-label="Peschier, Vanitas, staff 7: notes read from the painting" xmlns="http://www.w3.org/2000/svg">
+<title>Peschier, Vanitas, staff 7: notes read from the painting</title><desc>7 notes read on this staff: 4 confirmed by both readings, 3 uncertain.</desc>
+<line x1="0" x2="360" y1="66.0" y2="66.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="53.0" y2="53.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="40.0" y2="40.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="27.0" y2="27.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="14.0" y2="14.0" stroke="#6a6a6a" stroke-width="1"/>
+<circle cx="37.7" cy="27.0" r="6.0" fill="#ff8a1f"/>
+<circle cx="85.1" cy="53.0" r="6.0" fill="#ff8a1f"/>
+<circle cx="132.6" cy="59.5" r="6.0" fill="#ff8a1f"/>
+<circle cx="180.0" cy="27.0" r="6.0" fill="#2fe07a"/>
+<circle cx="227.4" cy="33.5" r="6.0" fill="#2fe07a"/>
+<circle cx="274.9" cy="53.0" r="6.0" fill="#2fe07a"/>
+<circle cx="322.3" cy="66.0" r="6.0" fill="#2fe07a"/>
+</svg></div><p class="stafflab">Staff 8</p><div class="chart"><svg viewBox="0 0 360 80" width="100%" role="img" aria-label="Peschier, Vanitas, staff 8: notes read from the painting" xmlns="http://www.w3.org/2000/svg">
+<title>Peschier, Vanitas, staff 8: notes read from the painting</title><desc>7 notes read on this staff: 5 confirmed by both readings, 2 uncertain.</desc>
+<line x1="0" x2="360" y1="66.0" y2="66.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="53.0" y2="53.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="40.0" y2="40.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="27.0" y2="27.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="14.0" y2="14.0" stroke="#6a6a6a" stroke-width="1"/>
+<circle cx="37.7" cy="46.5" r="6.0" fill="#2fe07a"/>
+<circle cx="85.1" cy="40.0" r="6.0" fill="#2fe07a"/>
+<circle cx="132.6" cy="33.5" r="6.0" fill="#2fe07a"/>
+<circle cx="180.0" cy="27.0" r="6.0" fill="#2fe07a"/>
+<circle cx="227.4" cy="14.0" r="6.0" fill="#ff8a1f"/>
+<circle cx="274.9" cy="20.5" r="6.0" fill="#2fe07a"/>
+<circle cx="322.3" cy="33.5" r="6.0" fill="#ff8a1f"/>
+</svg></div><p class="stafflab">Staff 9</p><div class="chart"><svg viewBox="0 0 360 80" width="100%" role="img" aria-label="Peschier, Vanitas, staff 9: notes read from the painting" xmlns="http://www.w3.org/2000/svg">
+<title>Peschier, Vanitas, staff 9: notes read from the painting</title><desc>6 notes read on this staff: 4 confirmed by both readings, 2 uncertain.</desc>
+<line x1="0" x2="360" y1="66.0" y2="66.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="53.0" y2="53.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="40.0" y2="40.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="27.0" y2="27.0" stroke="#6a6a6a" stroke-width="1"/>
+<line x1="0" x2="360" y1="14.0" y2="14.0" stroke="#6a6a6a" stroke-width="1"/>
+<circle cx="41.7" cy="14.0" r="6.0" fill="#2fe07a"/>
+<circle cx="97.0" cy="27.0" r="6.0" fill="#2fe07a"/>
+<circle cx="152.3" cy="33.5" r="6.0" fill="#ff8a1f"/>
+<circle cx="207.7" cy="20.5" r="6.0" fill="#2fe07a"/>
+<circle cx="263.0" cy="27.0" r="6.0" fill="#2fe07a"/>
+<circle cx="318.3" cy="33.5" r="6.0" fill="#ff8a1f"/>
+</svg></div></details>
+  <div class="audio one" role="group" aria-label="Listen"><button type="button" class="play" aria-pressed="false" aria-label="Play the first page as we read it"><span class="st">Play</span><span class="lb"><span class="ic" aria-hidden="true">&#9654;</span> As painted</span><span class="bar" aria-hidden="true"></span></button><audio preload="none" src="audio/peschier.mp3"></audio></div>
+  <p class="nobtn"><b>The real piece:</b> not compared.</p>
+</section>
+<section class="more" id="also" aria-labelledby="h-also">
+  <h2 class="small" id="h-also">Also tried</h2>
+  <div class="row"><img src="img/bosch_zona.jpg" width="1400" height="1089" alt="A book of music open on the ground and, on a nearby body, notes written on the skin" loading="lazy" decoding="async"><div><span class="tag">Open</span><b>Bosch, Garden of Earthly Delights</b>Prado, Madrid. Music written on a damned soul&rsquo;s body, plus a book. The two readings agree on 53% and only one of them read the book: probably imitation music.</div></div><div class="row"><img src="img/grueber_libro.jpg" width="1000" height="590" alt="A book of music lying open on a table beside a recorder, with words and notes" loading="lazy" decoding="async"><div><span class="tag">Open</span><b>Still life with Psalm 11</b>Rijksmuseum, now attributed to J. F. Grueber. The staff lines cannot be seen, so only the shape of the melody survives. The words are from Psalm 11.</div></div><div class="row"><img src="img/guercino_zona.jpg" width="1370" height="700" alt="A hand holding up an open book of handwritten music against a blue sky" loading="lazy" decoding="async"><div><span class="tag">Fake</span><b>Guercino, Virtuous Love</b>Both readings call it invented: dots on identical stems, no clefs. Brushstrokes, not notes.</div></div><div class="row"><img src="img/amor_zona.jpg" width="1400" height="622" alt="A sheet of music, partly rolled, lying on a table in Caravaggio&rsquo;s Amor Vincit Omnia" loading="lazy" decoding="async"><div><span class="tag">Unreadable</span><b>Caravaggio, Amor Vincit Omnia</b>Real music, but the free photo is too small: the gaps between staff lines are two to four pixels and neither reading found a note.</div></div><div class="row"><img src="img/desubleo_zona.jpg" width="1088" height="688" alt="A thick open book of music with sheets marked in vertical bars, in Desubleo&rsquo;s Allegory of Music" loading="lazy" decoding="async"><div><span class="tag">Unreadable</span><b>Desubleo, Allegory of Music</b>Not staff notation but lute tablature, which this method does not read.</div></div>
+</section>
+<section class="verdict" id="learned" aria-labelledby="h-learn">
+  <h2 class="small" id="h-learn">What we learned</h2>
+  <p class="big2">Reading works. <span>Discovering doesn&rsquo;t.</span></p>
+  <ul class="learned">
+    <li><b>Reading works</b> when the photo is sharp and the painted page lies flat. Four paintings, six pieces, all confirmed against the real music. Crumpled paper is another matter: it makes about one note in three slip by a step.</li>
+    <li><b>Discovering doesn&rsquo;t.</b> We tried eight paintings with unidentified music. We found no new piece.</li>
+    <li><b>The words help more than the tune.</b> The text under the notes led us to the chant books and to the madrigal faster than any melody search.</li>
+    <li><b>Two readings are a gauge.</b> Where they agree on more than 80% of the notes, the reading holds. At 67% it is fragile, and we can say so before knowing the answer.</li>
+    <li><b>Limits.</b> The rhythm often cannot be read. The clef is the weak point: a wrong clef moves every note at once.</li>
+  </ul>
+</section>
+<section class="how" id="how" aria-labelledby="h-how">
+  <h2 class="small" id="h-how">How it was done</h2>
+  <ol class="how-list">
+    <li><b>Crop and straighten.</b> The painted page is cut out of the sharpest free photo and flattened as far as the painting allows. Where the book faces the sitter, it is turned the right way up first.</li>
+    <li><b>Two independent readings, blind.</b> The readers were two different AI models, each working alone from the cropped image, without seeing the other's answer. Each reading marks every note, rest and clef on the page, and how sure it is, without knowing the piece. They are kept as written. Comparing them with each other gives a measure of trust.</li>
+    <li><b>Note by note against the real music.</b> Only afterwards is each reading set against the voice part of the real piece, taken from printed books of the period. The reading is slid along the real voice to the stretch that fits best. A note counts as right when it has the same letter and octave; sharps and flats are left out.</li>
+    <li><b>Audio.</b> Every note is played with the same plain tone. &ldquo;As painted&rdquo; uses the pitches and lengths as read; &ldquo;The real piece&rdquo; uses the real ones, at the same tempo, over the same stretch. Rests are not played. A program measured the pitch of each note in the recordings to check that all of them are as intended.</li>
+  </ol>
+  <p class="fine">The charts show the better of the two readings. Real notes are drawn as rings, read notes as dots.</p>
+</section>
+<footer id="credits" aria-labelledby="h-cred">
+  <h2 class="small" id="h-cred">Image credits</h2>
+  <p>All images on this page are crops or reduced copies of the files below, each in the public domain or under an open licence. The audio was synthesised for this page.</p>
+  <ul class="credits"><li><b>Caravaggio, Rest on the Flight into Egypt</b> &mdash; Galleria Doria Pamphilj, Rome. Source: Wikimedia Commons; public domain. <a href="https://commons.wikimedia.org/wiki/File:Rest_on_the_Flight_into_Egypt-Caravaggio_%28c.1597%29.jpg" rel="noopener">Source page</a></li><li><b>Hans Holbein the Younger, The Ambassadors</b> &mdash; National Gallery, London. Source: Wikimedia Commons (Google Art Project); public domain. <a href="https://commons.wikimedia.org/wiki/File:Hans_Holbein_the_Younger_-_The_Ambassadors_-_Google_Art_Project.jpg" rel="noopener">Source page</a></li><li><b>Caravaggio, The Lute Player</b> &mdash; Hermitage Museum, St Petersburg. Source: Wikimedia Commons; public domain. <a href="https://commons.wikimedia.org/wiki/File:Caravaggio%2C_Michelangelo_Merisi_da_-_The_Lute-Player.jpg" rel="noopener">Source page</a></li><li><b>Caravaggio, The Lute Player (New York version)</b> &mdash; Private collection, long on loan to the Metropolitan Museum of Art. Source: Wikimedia Commons; public domain. <a href="https://commons.wikimedia.org/wiki/File:The_Lute_Player-Caravaggio_%28Metropolitan_Museum_of_Art%29.jpg" rel="noopener">Source page</a></li><li><b>Gentile da Fabriano, Coronation of the Virgin</b> &mdash; J. Paul Getty Museum, Los Angeles (77.PB.92). Source: Getty Open Content Program; open content, public domain / CC0 as declared by the museum. <a href="https://www.getty.edu/art/collection/object/103QS2" rel="noopener">Source page</a></li><li><b>Jacopo Pontormo, Portrait of a Musician</b> &mdash; Uffizi, Florence. Source: Wikimedia Commons; public domain. <a href="https://commons.wikimedia.org/wiki/File:Jacopo_Pontormo_064.jpg" rel="noopener">Source page</a></li><li><b>Peschier, Vanitas</b> &mdash; Rijksmuseum, Amsterdam (SK-A-1686). Source: Rijksmuseum, details of the museum&rsquo;s image; Public Domain Mark / CC0. <a href="https://www.rijksmuseum.nl/en/collection/SK-A-1686" rel="noopener">Source page</a></li><li><b>Hieronymus Bosch, The Garden of Earthly Delights</b> &mdash; Museo del Prado, Madrid. Source: Wikimedia Commons, high-resolution file; public domain. <a href="https://commons.wikimedia.org/wiki/File:The_Garden_of_Earthly_Delights_by_Bosch_High_Resolution.jpg" rel="noopener">Source page</a></li><li><b>Still life with Psalm 11, now attributed to J. F. Grueber (earlier catalogued under C. de Heem)</b> &mdash; Rijksmuseum, Amsterdam (SK-A-2564). Source: Rijksmuseum, details of the museum&rsquo;s image; Public Domain Mark / CC0. <a href="https://www.rijksmuseum.nl/en/collection/SK-A-2564" rel="noopener">Source page</a></li><li><b>Guercino, Virtuous Love</b> &mdash; Private collection, London. Source: Wikimedia Commons; public domain. <a href="https://commons.wikimedia.org/wiki/File:Guercino_L'amore_virtuoso.jpg" rel="noopener">Source page</a></li><li><b>Caravaggio, Amor Vincit Omnia</b> &mdash; Gem&auml;ldegalerie, Staatliche Museen zu Berlin (369). Source: Wikimedia Commons (Google Art Project); public domain. <a href="https://commons.wikimedia.org/wiki/File:Caravaggio_-_Cupid_as_Victor_-_Google_Art_Project.jpg" rel="noopener">Source page</a></li><li><b>Michele Desubleo, Allegory of Music</b> &mdash; Strasbourg. Source: Wikimedia Commons; public domain. <a href="https://commons.wikimedia.org/wiki/File:Michele_Desubleo_-_Allegory_of_music.jpg" rel="noopener">Source page</a></li></ul>
+</footer>
+</main>
+<script>
+(function () {
+  var buttons = [].slice.call(document.querySelectorAll('button.play'));
+  function idle(b) {
+    var a = b.nextElementSibling;
+    b.setAttribute('aria-pressed', 'false');
+    b.querySelector('.st').textContent = 'Play';
+    b.querySelector('.ic').innerHTML = '&#9654;';
+    b.querySelector('.bar').style.width = '0';
+    if (a && !a.paused) { a.pause(); }
+  }
+  buttons.forEach(function (b) {
+    var a = b.nextElementSibling;
+    b.addEventListener('click', function () {
+      if (b.getAttribute('aria-pressed') === 'true') { idle(b); a.currentTime = 0; return; }
+      buttons.forEach(function (o) { if (o !== b) { idle(o); } });
+      b.querySelector('.st').textContent = 'Loading';
+      var p = a.play();
+      if (p && p.catch) {
+        p.catch(function () { idle(b); b.querySelector('.st').textContent = 'Audio unavailable'; });
+      }
+    });
+    a.addEventListener('playing', function () {
+      b.setAttribute('aria-pressed', 'true');
+      b.querySelector('.st').textContent = 'Playing · tap to stop';
+      b.querySelector('.ic').innerHTML = '&#9632;';
+    });
+    a.addEventListener('timeupdate', function () {
+      if (a.duration) { b.querySelector('.bar').style.width = (100 * a.currentTime / a.duration) + '%'; }
+    });
+    a.addEventListener('ended', function () { idle(b); a.currentTime = 0; });
+    a.addEventListener('error', function () { idle(b); b.querySelector('.st').textContent = 'Audio unavailable'; });
+  });
+})();
+</script>
+</body></html>

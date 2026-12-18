@@ -1,0 +1,239 @@
+{
+ "confronto_durate": {
+  "riposo": {
+   "painted_s": 56.9,
+   "real_s": 70.0,
+   "rapporto": 0.81
+  },
+  "lute_hermitage": {
+   "painted_s": 67.1,
+   "real_s": 72.5,
+   "rapporto": 0.93
+  },
+  "lute_newyork": {
+   "painted_s": 39.9,
+   "real_s": 47.5,
+   "rapporto": 0.84
+  },
+  "ambassadors": {
+   "painted_s": 68.0,
+   "real_s": 61.4,
+   "rapporto": 1.11
+  }
+ },
+ "noti": [
+  {
+   "file": "riposo_painted.mp3",
+   "durata_wav": 56.9,
+   "durata_attesa": 56.9,
+   "picco_db": -3.0,
+   "segmenti": 112,
+   "note_attese": 112,
+   "note_giuste": 112,
+   "errori": [],
+   "durata_mp3": 56.9,
+   "mp3_kb": 445.1,
+   "tutto_ok": true,
+   "quadro": "A",
+   "salto_ai_bordi": 0.0159,
+   "salto_max_nota_naturale": 0.2335,
+   "ottava_su": false
+  },
+  {
+   "file": "riposo_real.mp3",
+   "durata_wav": 70.0,
+   "durata_attesa": 70.0,
+   "picco_db": -3.0,
+   "segmenti": 127,
+   "note_attese": 127,
+   "note_giuste": 127,
+   "errori": [],
+   "durata_mp3": 70.0,
+   "mp3_kb": 547.4,
+   "tutto_ok": true,
+   "quadro": "A",
+   "salto_ai_bordi": 0.0171,
+   "salto_max_nota_naturale": 0.2335,
+   "ottava_su": false
+  },
+  {
+   "file": "lute_hermitage_painted.mp3",
+   "durata_wav": 67.1,
+   "durata_attesa": 67.1,
+   "picco_db": -3.0,
+   "segmenti": 111,
+   "note_attese": 111,
+   "note_giuste": 111,
+   "errori": [],
+   "durata_mp3": 67.1,
+   "mp3_kb": 524.7,
+   "tutto_ok": true,
+   "quadro": "B",
+   "salto_ai_bordi": 0.0086,
+   "salto_max_nota_naturale": 0.1101,
+   "ottava_su": true
+  },
+  {
+   "file": "lute_hermitage_real.mp3",
+   "durata_wav": 72.5,
+   "durata_attesa": 72.5,
+   "picco_db": -3.0,
+   "segmenti": 110,
+   "note_attese": 110,
+   "note_giuste": 110,
+   "errori": [],
+   "durata_mp3": 72.5,
+   "mp3_kb": 567.0,
+   "tutto_ok": true,
+   "quadro": "B",
+   "salto_ai_bordi": 0.0086,
+   "salto_max_nota_naturale": 0.104,
+   "ottava_su": true
+  },
+  {
+   "file": "lute_newyork_painted.mp3",
+   "durata_wav": 39.9,
+   "durata_attesa": 39.9,
+   "picco_db": -3.0,
+   "segmenti": 73,
+   "note_attese": 73,
+   "note_giuste": 73,
+   "errori": [],
+   "durata_mp3": 39.9,
+   "mp3_kb": 312.3,
+   "tutto_ok": true,
+   "quadro": "C",
+   "salto_ai_bordi": 0.0099,
+   "salto_max_nota_naturale": 0.104,
+   "ottava_su": true
+  },
+  {
+   "file": "lute_newyork_real.mp3",
+   "durata_wav": 47.5,
+   "durata_attesa": 47.5,
+   "picco_db": -3.0,
+   "segmenti": 77,
+   "note_attese": 77,
+   "note_giuste": 77,
+   "errori": [],
+   "durata_mp3": 47.5,
+   "mp3_kb": 371.7,
+   "tutto_ok": true,
+   "quadro": "C",
+   "salto_ai_bordi": 0.0099,
+   "salto_max_nota_naturale": 0.104,
+   "ottava_su": true
+  },
+  {
+   "file": "ambassadors_painted.mp3",
+   "durata_wav": 68.0,
+   "durata_attesa": 68.0,
+   "picco_db": -3.0,
+   "segmenti": 117,
+   "note_attese": 117,
+   "note_giuste": 117,
+   "errori": [],
+   "durata_mp3": 68.0,
+   "mp3_kb": 531.9,
+   "tutto_ok": true,
+   "quadro": "D",
+   "salto_ai_bordi": 0.0086,
+   "salto_max_nota_naturale": 0.0826,
+   "ottava_su": false
+  },
+  {
+   "file": "ambassadors_real.mp3",
+   "durata_wav": 61.4,
+   "durata_attesa": 61.4,
+   "picco_db": -3.0,
+   "segmenti": 118,
+   "note_attese": 118,
+   "note_giuste": 118,
+   "errori": [],
+   "durata_mp3": 61.4,
+   "mp3_kb": 480.2,
+   "tutto_ok": true,
+   "quadro": "D",
+   "salto_ai_bordi": 0.0086,
+   "salto_max_nota_naturale": 0.0826,
+   "ottava_su": false
+  }
+ ],
+ "casi_aperti_gia_controllati": {
+  "passo2": [
+   {
+    "file": "caso1_gentile_cartiglio_destro",
+    "durata_wav": 13.8,
+    "durata_attesa": 13.8,
+    "picco_db": -3.0,
+    "salto_max": 0.0826,
+    "segmenti": 17,
+    "note_attese": 17,
+    "note_giuste": 17,
+    "errori": [],
+    "durata_mp3": 13.8,
+    "mp3_kb": 271.0,
+    "tutto_ok": true
+   },
+   {
+    "file": "caso1_gentile_cartiglio_sinistro",
+    "durata_wav": 12.4,
+    "durata_attesa": 12.4,
+    "picco_db": -3.0,
+    "salto_max": 0.0927,
+    "segmenti": 15,
+    "note_attese": 15,
+    "note_giuste": 15,
+    "errori": [],
+    "durata_mp3": 12.4,
+    "mp3_kb": 243.4,
+    "tutto_ok": true
+   },
+   {
+    "file": "caso2_pontormo",
+    "durata_wav": 24.85,
+    "durata_attesa": 24.85,
+    "picco_db": -3.0,
+    "salto_max": 0.0694,
+    "segmenti": 34,
+    "note_attese": 34,
+    "note_giuste": 34,
+    "errori": [],
+    "durata_mp3": 24.85,
+    "mp3_kb": 486.8,
+    "tutto_ok": true
+   },
+   {
+    "file": "caso2_pontormo_chiave_di_fa",
+    "durata_wav": 24.85,
+    "durata_attesa": 24.85,
+    "picco_db": -3.0,
+    "salto_max": 0.0463,
+    "segmenti": 34,
+    "note_attese": 34,
+    "note_giuste": 34,
+    "errori": [],
+    "durata_mp3": 24.85,
+    "mp3_kb": 486.8,
+    "tutto_ok": true
+   }
+  ],
+  "peschier": [
+   {
+    "file": "caso6_peschier",
+    "durata_wav": 31.0,
+    "durata_attesa": 31.0,
+    "picco_db": -3.0,
+    "salto_max": 0.1387,
+    "segmenti": 64,
+    "note_attese": 64,
+    "note_giuste": 64,
+    "errori": [],
+    "durata_mp3": 31.0,
+    "mp3_kb": 606.7,
+    "tutto_ok": true
+   }
+  ]
+ },
+ "nota": "note_giuste = note la cui frequenza misurata con la FFT e' entro mezzo semitono da quella voluta"
+}
