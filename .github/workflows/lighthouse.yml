@@ -1,0 +1,24 @@
+name: Lighthouse
+on: workflow_dispatch
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run Lighthouse (mobile and desktop)
+        run: |
+          URL=https://andreottiviii-progetti.github.io/painted-music/
+          npx --yes lighthouse@12 "$URL" --quiet --chrome-flags="--headless=new --no-sandbox" --output=json --output-path=mobile.json
+          npx --yes lighthouse@12 "$URL" --quiet --preset=desktop --chrome-flags="--headless=new --no-sandbox" --output=json --output-path=desktop.json
+          for f in mobile desktop; do
+            echo "== $f =="
+            jq -r '.categories | to_entries[] | "SCORE \(.key): \(.value.score*100|round)"' $f.json
+            jq -r '.audits | ["first-contentful-paint","largest-contentful-paint","total-blocking-time","cumulative-layout-shift","total-byte-weight"][] as $k | "METRIC \($k): \(.[$k].displayValue)"' $f.json
+            jq -r '. as $r | .categories | to_entries[] | .key as $c | .value.auditRefs[] | $r.audits[.id] | select(.score != null and .score < 0.9 and (.scoreDisplayMode=="binary" or .scoreDisplayMode=="numeric" or .scoreDisplayMode=="metricSavings")) | "FAIL [\($c)] \(.id): \(.title) \(.displayValue // "")"' $f.json
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse
+          path: "*.json"
